@@ -1,0 +1,24 @@
+{
+  "note": "Hand-kept choices for the tour set. `include` forces a candidate in, `exclude` (id -> reason) leaves it out, `overrides` changes single fields (name, difficulty, bergfex_url, mode 'summit' | 'full', maxGap_m). Candidate ids and flags are listed in data/raw/osm/stitch-qa.json. bergfex_url is entered by hand from your own browser; nothing is fetched from Bergfex. Re-run `npm run bake:tours` after editing.",
+  "include": [
+    "osm:r12476424"
+  ],
+  "exclude": {},
+  "overrides": {
+    "osm:r12476424": {
+      "maxGap_m": 90
+    },
+    "osm:r12378494": {
+      "name": "Kreuzeck – Aufstiegsroute"
+    },
+    "osm:w31544741": {
+      "name": "Roßfeld – Tourengeher-Aufstieg"
+    },
+    "osm:w324231068": {
+      "name": "Breitenberg über Aggensteinlift"
+    },
+    "osm:w324232004": {
+      "name": "Breitenberg über Ostlerhütte"
+    }
+  }
+}

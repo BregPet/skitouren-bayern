@@ -207,6 +207,20 @@ station when they do not interleave), a shrunk regional offset `n/(n+3) · media
 inverse-distance residuals `w = 1/(d² + (3 km)²)` within 25 km, confidence from the weight sum
 and from elevation support (station range ± 300 m), `extrapolated` outside that range.
 
+As built (stream C2, measured on the feed of 28.11.2026):
+- Call `fitSnow(stations, { now, regions })`; the model keeps `regions` for the regional offsets.
+- `wind_kmh` and `gust_kmh` are the **3-hour mean** and the **3-hour maximum gust**, not current
+  values; label them so. `time`, `age_h` and `ele_m` can be null. `hs24_cm` etc. can be negative.
+- 117 usable stations in the box, 20 inside the Bavarian regions (none in DE-BY-11 and -52).
+  Snow line 552 m, 2.3 cm per 100 m, leave-one-out error 7.7 cm on a median depth of about 20 cm.
+  Only the elevation trend has skill; confidence measures station proximity, not accuracy.
+- Therefore the snow surface is a **faint, smooth tint**, never a crisp class map:
+  `snowSkill(model, stations, { now }) -> { strength, relError, medianDepth_cm, mae_cm }` gives the
+  display strength (0.25..1); the app puts it on the pack as `pack.strength`, the terrain view
+  multiplies the layer's opacity by it, and the legend shows the error figure. Stations with
+  their measured values are the primary snow display.
+- `cap_cm` is data-driven (1.5 x deepest station + 20).
+
 ## Stream C3: OpenStreetMap export, route stitching, peaks
 
 Files: `scripts/fetch/osm.mjs`, `scripts/bake/peaks.mjs`, `src/domain/stitch.js`,
@@ -282,12 +296,26 @@ read-back, never through a 2D canvas, and self-test the decoder against the bake
 ## Later streams (interfaces fixed after the first wave)
 
 ```
-Tour = { id: 'osm:r…', name, difficulty: 'leicht' | 'mittel' | 'schwer' | null, bergfex_url, osm_url,
-         regionId, regions: { id: share }, start: { lon, lat, ele_m, x, z },
-         summit: { lon, lat, ele_m, x, z, name }, length_m, ascent_m,
-         line: [[lon, lat], ...], variants,
-         profile: { step_m, ele: [], slope: [], corridorSlope: [], aspect: [], region: [] }, qa }
-src/domain/metrics.js     tourProfile(line, heightfield, regions) -> profile and key figures
+Tour = { id: 'osm:r…' | 'osm:w…', name, osmName, kind: 'gipfel' | 'rundtour' | 'piste',
+         difficulty: 'leicht' | 'mittel' | 'schwer' | null, description, bergfex_url, osm_url,
+         regionId, regions: { id: share }, start: { lon, lat, ele_m, x, z }, end: { … },
+         summit: { lon, lat, ele_m, x, z, name | null, index },   // highest point; index into the profile
+         length_m, ascent_m, descent_m, minEle_m, maxEle_m,
+         line: [[lon, lat], ...], variants: [[[lon, lat], ...]],
+         profile: { step_m: 25, ele: [], slope: [], corridorSlope: [], aspect: [], region: [] }, qa }
+```
+`public/data/static/tours.json` holds 64 tours (`npm run bake:tours`): per region 6, 0, 17, 4, 2,
+11, 8, 10, 2, 4 from west to east. `kind`: 'gipfel' runs from the lowest end to the highest point,
+'rundtour' is a round trip or traverse kept whole, 'piste' follows groomed runs. Profile arrays are
+sampled every 25 m from zoom-13 terrain; `slope` and `aspect` describe the terrain at the sample,
+`corridorSlope` the steepest terrain within 100 m, `region` the region index (0 = none). A named
+summit carries the surveyed elevation from OpenStreetMap (the base terrain reads sharp summits
+30 to 40 m too low, so labels must show `ele_m` from the data, not a terrain sample). Peaks cover
+Bavaria only. `bergfex_url` is null until entered by hand in `data/tours.curated.json`.
+
+```
+src/domain/metrics.js     tourProfile(line, heightfield, { regions }) -> profile and key figures
+src/domain/tours.js       cleanTourName, mapDifficulty, selectCandidate, isRoundTrip
 src/domain/weather.js     weatherUrl(points), normalizeWeather(json, points)
 src/domain/conditions.js  tourConditions(tour, bulletinSet, snowModel, stations, weather, now) -> CardData
 src/domain/labels.js      declutter(candidates, viewport, prev) -> Set<id>

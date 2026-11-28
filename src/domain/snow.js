@@ -303,3 +303,21 @@ export function packSnow(model, bounds, { width = 64, height = 20 } = {}) {
   }
   return { data, width, height, bounds: { x0, z0, x1, z1 } };
 }
+
+/**
+ * How much the estimated snow surface deserves to be seen: 1 minus the typical leave-one-out
+ * error relative to the typical measured depth, kept between 0.25 and 1. A thin early-winter
+ * pack with an error of a third of its depth is drawn at two thirds strength; without an error
+ * figure the surface stays at the faintest setting.
+ * @param {object|null} model SnowModel
+ * @param {object[]} stations Station[]
+ * @returns {{strength:number, relError:number|null, medianDepth_cm:number|null, mae_cm:number|null}}
+ */
+export function snowSkill(model, stations, opts = {}) {
+  const depths = usableStations(stations, opts).map((s) => s.hs_cm).filter((v) => v >= SNOW_MIN_CM).sort((a, b) => a - b);
+  const medianDepth_cm = depths.length ? depths[Math.floor(depths.length / 2)] : null;
+  const mae_cm = model?.loo?.mae_cm ?? null;
+  const relError = mae_cm !== null && medianDepth_cm ? mae_cm / medianDepth_cm : null;
+  const strength = relError === null ? 0.25 : Math.max(0.25, Math.min(1, 1 - relError));
+  return { strength, relError, medianDepth_cm, mae_cm };
+}
