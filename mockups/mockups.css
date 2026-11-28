@@ -1,0 +1,7 @@
+html, body { margin: 0; height: 100%; background: #0f1115; color: #e8e8e8; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+canvas { display: block; }
+.hud { position: fixed; top: 8px; left: 8px; margin: 0; padding: 8px 10px; background: rgb(0 0 0 / 0.6); border-radius: 6px; font: 12px/1.45 ui-monospace, Menlo, monospace; pointer-events: none; white-space: pre; }
+.panel { position: fixed; top: 8px; right: 8px; padding: 10px 12px; background: rgb(0 0 0 / 0.6); border-radius: 6px; max-width: 260px; }
+.panel label { display: block; margin: 6px 0 2px; }
+.panel input[type=range] { width: 220px; }
+[hidden] { display: none !important; }

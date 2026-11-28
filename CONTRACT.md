@@ -206,6 +206,61 @@ Peak = { "id": "osm:n123", "name": "Zugspitze", "ele_m": 2962, "lon": 0, "lat": 
 
 Raw exports keep the Overpass JSON untouched plus a small `meta.json` (query, timestamp, counts).
 
+## Scene foundation (lead) and Stream A1: terrain view
+
+Lead files (do not change): `src/app/data.js` (`loadStatic({ base })`), `src/app/scene.js`
+(`createScene(container)` -> `{ renderer, scene, world, camera, controls, sunDir, setSun, onSun,
+invalidate, onFrame, onRender, exaggeration }`, `viewPosition`, `OVERVIEW`), `mockups/lib/hud.js`,
+`mockups/bench/chrome.sh`, `mockups/bench/collect.mjs`. Rendering is on demand: call
+`app.invalidate()` after any visible change; an `onFrame` listener returns `true` while it animates.
+Everything geographic is a child of `app.world` (y-scale = vertical exaggeration); geometry stays
+in true metres. Measured baseline (`mockups/base.html`, Metal, 1440 x 900): 60 fps with the base
+mesh at stride 2 (3.67 M triangles); load about 100 ms, mesh 140 ms, attributes 120 ms.
+
+Stream A1 files: `src/terrain/mesh.js` (taken over from the lead), `src/terrain/material.js`,
+`src/terrain/glsl/*.js`, `src/terrain/tiles.js`, `src/terrain/detail.js`, `src/terrain/pack-eval.js`
+(pure), `src/app/terrain-view.js`, `mockups/terrain.html`, `mockups/terrain.js`,
+`test/pack-eval.test.js`, `mockups/_shots/terrain-*.png`.
+
+```js
+createTerrainView(app, data, opts?) -> TerrainView      // app from createScene, data from loadStatic
+TerrainView = {
+  setLayer(name, opacity)            // 0..1, immediate
+  fadeLayer(name, opacity, seconds)  // animated
+  getLayer(name) -> opacity
+  setPeriod('am' | 'pm')
+  setBulletin(pack | null)           // packBulletin result; null = no data (layers draw nothing)
+  setSnow(pack | null)               // packSnow result
+  setHighlightRegion(index)          // 0 = none; emphasises one region
+  setDetail(box | null)              // { x0, z0, x1, z1 } model metres: load and pin sharp cells there
+  setOrtho(opacity)                  // aerial photo on the detail cells, 0..1
+  pick(clientX, clientY) -> { x, z, ele_m, lon, lat } | null     // CPU ray against the heightfield
+  sampleAt(x, z) -> { ele_m, slopeDeg, steepDeg, aspectDeg, sector, regionIndex, inBavaria }
+  heightAt(x, z) -> metres           // detail heights where loaded, else base
+  onDetail(fn)                       // fn({ loading, cells }) when detail cells change
+  dispose()
+}
+```
+
+Layer names: `schnee` (snow-depth classes), `gefahr` (danger rating per region and elevation band),
+`gefahrenstellen` (terrain matching a bulletin problem: aspect sector in the mask, elevation in
+range, steepness >= 30 degrees), `hangneigung` (classes 30-35, 35-40, >= 40 degrees), `regionen`
+(region outlines). The relief, the dimming outside Bavaria and the haze are always on.
+Colours (exported from `classify.js` once stream C1 lands; use these values meanwhile):
+danger 1 `#ccff66`, 2 `#ffff00`, 3 `#ff9900`, 4 `#ff0000`, 5 `#73161b`; slope classes `#f5d800`,
+`#f08a00`, `#d9001b`; snow classes (>= 1, 20, 50, 100, 150, 200 cm) `#eef4f8`, `#dceaf5`, `#b9d6ee`,
+`#86b8e4`, `#5590d6`, `#3b5fc0`. The shader must evaluate the packs exactly as the tables in this
+contract say; `pack-eval.js` holds the same logic in plain JS (`evalBands(pack, regionIndex, period,
+ele_m) -> rating`, `evalProblem(pack, regionIndex, period, { ele_m, sector, steepDeg }) -> boolean`,
+`evalSnow(pack, x, z, ele_m) -> { hs_cm, conf }`) and the mockup compares rendered pixels with it.
+
+Detail terrain: Mapterhorn zoom 13 (`https://tiles.mapterhorn.com/{z}/{x}/{y}.webp`, terrarium,
+512 px, CORS `*`); aerial photo `https://wmtsod{1..5}.bayernwolke.de/wmts/by_dop/smerc/{z}/{x}/{y}`
+(256 px JPEG, CC BY 4.0 "Bayerische Vermessungsverwaltung – www.geodaten.bayern.de", blank
+outside Bavaria, CORS `*`). Decode terrarium tiles with
+`createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })` and a GPU
+read-back, never through a 2D canvas, and self-test the decoder against the baked grid.
+
 ## Later streams (interfaces fixed after the first wave)
 
 ```
