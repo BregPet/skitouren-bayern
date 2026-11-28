@@ -1,0 +1,106 @@
+# Skitouren Bayern
+
+Ein animiertes 3D-Modell der Bayerischen Alpen (Allgäu bis Berchtesgaden) für die Planung von
+Skitouren: Touren, Schneelage, Lawinenlagebericht und Bergwetter auf einer Seite. Private
+Anwendung für eine Person, statische Webseite ohne Server.
+
+Die App stellt Fakten nebeneinander. Sie bewertet keine Tour und ersetzt weder den amtlichen
+Lawinenlagebericht noch die eigene Beurteilung im Gelände.
+
+## Starten
+
+```bash
+npm install
+npm run dev            # http://localhost:5179
+npm test               # alle Tests (reine Logik, ohne Netz)
+npm run build          # statische Fassung in dist/
+```
+
+Nützliche Adressen:
+
+| Adresse | Zweck |
+|---|---|
+| `/` | die App mit Live-Daten |
+| `/?datum=2026-02-15` | Lagebericht eines vergangenen Tages aus dem Archiv, als Archiv gekennzeichnet |
+| `/?fixture=2026-02-15` | aufgezeichneter Datensatz ohne Netzzugriff (Lagebericht vom 15.02.2026, Stationen und Wetter vom 28.11.2026) |
+| `/mockups/tours-qa.html` | Prüfseite für die Tourenauswahl |
+
+Solange der Lawinenwarndienst noch keinen Lagebericht veröffentlicht (vor Saisonbeginn), zeigt
+die App „kein Lagebericht vorhanden“. Die Lawinenebenen lassen sich dann nur über `?datum=` oder
+`?fixture=` ansehen.
+
+## Daten
+
+| Was | Quelle | Wann |
+|---|---|---|
+| Gelände (Höhen, Steilheit) | Mapterhorn, in Bayern das DGM1 der Bayerischen Vermessungsverwaltung (CC BY 4.0) | einmal gebacken |
+| Lawinenwarnregionen | EAWS (CC0), Landesgrenze aus OpenStreetMap | einmal gebacken |
+| Touren und Gipfel | OpenStreetMap (ODbL), `piste:type=skitour` | einmal gebacken |
+| Lawinenlagebericht | Lawinenwarndienst Bayern, CAAML v6 | live im Browser |
+| Messstationen | Stationsdaten der Lawinenwarndienste über avalanche.report | live im Browser |
+| Wetter | Open-Meteo (CC BY 4.0), DWD ICON | live im Browser |
+| Luftbild in den Detailkacheln | Bayerische Vermessungsverwaltung – www.geodaten.bayern.de (CC BY 4.0) | live bei Tourauswahl |
+
+Von Bergfex wird nichts abgerufen: die Seite untersagt automatisierte Zugriffe. Jede Tour kann
+einen von Hand eingetragenen Link dorthin bekommen (`data/tours.curated.json`, Feld
+`bergfex_url`), sonst führt der Link zur Bergfex-Übersicht.
+
+### Grenzen der Daten
+
+- **Schneehöhe ist eine grobe Schätzung.** In den zehn bayerischen Regionen messen nur rund 20
+  Stationen die Schneehöhe, die tiefste auf etwa 1.090 m. Die Schätzung trifft im Mittel auf
+  etwa ± 8 cm (Stand 28.11.2026, bei rund 20 cm mittlerer Schneehöhe). Die Karte zeichnet sie
+  deshalb nur schwach und nennt den Fehler; maßgeblich sind die Stationen mit ihren Messwerten.
+- **Waldgrenze ist eine Annahme.** Nennt der Lagebericht „Waldgrenze“ statt einer Höhe, rechnet
+  die App mit dem Wert aus `data/regions.config.json` (Startwert 1.700 m je Region) und sagt das dazu.
+- **Tourenauswahl ist ungleich verteilt.** OpenStreetMap enthält 64 brauchbare Routen, viele in
+  den Ammergauer Alpen, den Bayerischen Voralpen und im Chiemgau, wenige im Werdenfelser Land und
+  keine in den Allgäuer Alpen (die dortigen Routen verlaufen überwiegend in Tirol).
+- **Steilheit in der Übersicht ist grob** (52-m-Raster, oberes Viertel der Hangneigung je Zelle).
+  Die Zahlen der Tourenkarte stammen aus dem 6,5-m-Gelände.
+
+## Daten neu erzeugen
+
+Nur nötig, wenn sich Quellen ändern. Rohdaten liegen unter `data/raw/` (im Repository),
+heruntergeladene Geländekacheln unter `data/cache/` (nicht im Repository, etwa 150 MB).
+
+```bash
+npm run fetch:terrain && npm run bake:terrain     # Gelände und Steilheit (prüft Gipfel- und Seehöhen)
+npm run bake:terrain -- --check                   # nur die gebackenen Dateien prüfen
+npm run fetch:regions && npm run bake:regions     # Regionen, Landesgrenze, Waldgrenzen
+npm run fetch:osm                                 # Touren und Gipfel aus OpenStreetMap, Prüftabelle
+npm run bake:peaks && npm run bake:tours          # Gipfel und Tourenauswahl
+node scripts/snapshot-live.mjs <name> [--bulletin-date JJJJ-MM-TT]   # Datensatz für ?fixture=<name>
+```
+
+Von Hand gepflegt:
+
+- `data/tours.curated.json`: Touren aufnehmen oder weglassen, Namen, Schwierigkeit, `bergfex_url`.
+  Kandidaten und ihre Auffälligkeiten stehen in `data/raw/osm/stitch-qa.json`.
+- `data/regions.config.json`: angenommene Waldgrenze je Region.
+
+## Aufbau
+
+```
+CONTRACT.md           Schnittstellen zwischen allen Teilen
+src/geo               Projektion, Polygone, Rasterfüllung
+src/domain            Lagebericht, Klassifikation, Stationen, Schneemodell, Wetter, Touren, Tourenkarte
+src/terrain           Höhenkodierung, Höhenfeld, Netz, Material und Shader-Ebenen, Detailkacheln
+src/live              Abruf der Live-Daten mit Zwischenspeicher
+src/app               Szene, Geländeansicht, Touren, Beschriftung, Stationen, Kamera, Oberfläche
+src/main.js           Zustand, Daten, Verdrahtung
+scripts/fetch|bake    Rohdaten holen und statische Dateien erzeugen
+public/data/static    gebackene Daten, public/data/fixtures aufgezeichnete Datensätze
+mockups               Testseiten, Prüfseiten, Bildschirmfotos, Headless-Skript
+test                  Tests und Testdaten
+```
+
+Alles unter `src/geo`, `src/domain` und die reinen Teile von `src/terrain` läuft ohne Browser
+und ist in Node getestet.
+
+## Hinweise zur Weitergabe
+
+Die Inhalte des Lawinenwarndienstes Bayern sind für den privaten Gebrauch bestimmt. Das
+Repository und eine später gehostete Fassung dürfen deshalb nicht öffentlich sein (Zugriffsschutz
+und `noindex`); die aufgezeichneten Lageberichte liegen in `test/fixtures/` und
+`public/data/fixtures/`.

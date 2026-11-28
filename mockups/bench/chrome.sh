@@ -28,7 +28,7 @@ if [[ $mode == real ]]; then
   wait $browser 2>/dev/null
 elif [[ $mode == debug ]]; then
   "$CHROME" $common --window-size=1440,987 --enable-logging=stderr --v=0 --dump-dom "$url" 2>&1 \
-    | /usr/bin/grep -v 'cv_display_link_mac' \
+    | /usr/bin/grep -vE 'cv_display_link_mac|shared_image_manager|\[vite\] connect' \
     | /usr/bin/grep -iE '<title>|id="result"|CONSOLE|Uncaught|error' | cut -c1-300 | head -40
 elif [[ $mode == dump ]]; then
   "$CHROME" $common --window-size=1440,987 --dump-dom "$url" 2>/dev/null \

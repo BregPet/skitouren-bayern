@@ -268,8 +268,9 @@ TerrainView = {
   setOrtho(opacity)                  // aerial photo on the detail cells, 0..1
   pick(clientX, clientY) -> { x, z, ele_m, lon, lat } | null     // CPU ray against the heightfield
   sampleAt(x, z) -> { ele_m, slopeDeg, steepDeg, aspectDeg, sector, regionIndex, inBavaria }
-  heightAt(x, z) -> metres           // detail heights where loaded, else base
-  onDetail(fn)                       // fn({ loading, cells }) when detail cells change
+  heightAt(x, z) -> metres           // true height: detail heights where loaded, else base
+  surfaceAt(x, z) -> metres          // the drawn surface; use this to place things on the model
+  onDetail(fn)                       // fn({ loading, cells, failed }) when detail cells change
   dispose()
 }
 ```
@@ -292,6 +293,29 @@ Detail terrain: Mapterhorn zoom 13 (`https://tiles.mapterhorn.com/{z}/{x}/{y}.we
 outside Bavaria, CORS `*`). Decode terrarium tiles with
 `createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })` and a GPU
 read-back, never through a 2D canvas, and self-test the decoder against the baked grid.
+
+As built (stream A1):
+- `surfaceAt(x, z)` is the height of the surface as it is drawn (triangles of the stride-2 base
+  mesh, or of a loaded detail cell). Everything that must lie on the model (tour lines, labels,
+  pins, camera) uses `surfaceAt`; `heightAt` is the true bilinear height and can differ by tens of
+  metres on ridges. `sampleAt` returns `null` outside the grid.
+- `onDetail(fn)`: `fn({ loading, cells: [{ key, x0, z0, x1, z1, pinned }], failed })`, fired once
+  heights are usable and on eviction; returns an unsubscribe function. Redrape the tours and
+  refresh the labels when `loading` is 0.
+- A detail cell is one zoom-12 tile (6.6 km): four zoom-13 terrain tiles, and sixteen zoom-14
+  photo tiles once `setOrtho` is above 0. At most 12 cells are kept (about 150 MB on the GPU).
+- `setSnow(pack)`: `pack.strength` (from `snowSkill`) scales the tint, `pack.support`
+  (`{ minEle_m, maxEle_m, margin_m }`, set by `packSnow`) fades it outside the stations'
+  elevation range. The tint is continuous, at most 0.48 x strength x confidence.
+- The treeline blend runs from bound - `TREELINE_BLEND_M` to bound + `TREELINE_BLEND_M`.
+- Region outlines come from a signed distance field of the polygons; the `gefahr` fill edge
+  follows the 51.6 m id raster. Steepness in detail cells is the true zoom-13 slope, in the base
+  the baked upper quartile, so `hangneigung` changes slightly at a cell border.
+- Extras: `probe`, `stats()`, `getHighlightRegion()`, `objects`, `uniforms`.
+- Checks in `mockups/terrain.html`: `?check=1` decoder against the baked grid, `?check=2` shader
+  against `pack-eval.js` pixel by pixel, `?check=3` picking, seams, cache and dispose.
+- Headless shots with detail cells need `--virtual-time-budget` of about 200000. A second dev
+  server for an agent needs its own Vite `cacheDir` (Vite 8.4 locks the project otherwise).
 
 ## Later streams (interfaces fixed after the first wave)
 
@@ -323,6 +347,38 @@ src/live/source.js        createSource({ mode: 'live' | 'fixture', datum, fixtur
 src/live/cache.js         cached(key, ttlMs, loader, { force }) -> { value, fetchedAt, stale }
 src/terrain/{tiles,mesh,material}.js, src/terrain/glsl/*.js, src/app/*, src/main.js
 ```
+
+As built (stream A2: `src/app/tours-view.js`, `labels.js`, `pins.js`, `camera.js`,
+`src/domain/labels.js`):
+
+```js
+createToursView(app, tours, { heightAt }) -> { setVisible(on), setSelected(id | null), setHover(id | null),
+  setFilter(Set<id> | null), pick(clientX, clientY) -> id | null, redrape(heightAt), routePoints(id) -> world points,
+  bounds(id) -> { x0, z0, x1, z1 }, selected, hovered, stats(), dispose() }
+createLabels(app, container, { heightAt }) -> { setPeaks(peaks), setTours(tours), setSelectedTour(id | null),
+  setVisible('gipfel' | 'touren', on), setInset(insets), setBlockers(fn), refresh(), update(), dispose() }
+createStationPins(app, container, { heightAt }) -> { setStations(stations), setVisible(on), setSelected(id | null),
+  onSelect(fn(station)), onChange(fn), pick(clientX, clientY) -> id | null, rects(), selected, hovered, dispose() }
+createCameraRig(app, { heightAt }) -> { flyTo(view, seconds?), flyToBox(box, opts), flyToPoints(points, opts),
+  viewOfBox(box, opts), viewOfRoute(points, opts), flyAlong(points, opts) -> { stop(), done }, intro({ end, seconds }),
+  stop(), isFlying, getView(), setView(view), setInset(insets), tracks, dispose() }
+```
+- `heightAt` is always the terrain view's `surfaceAt`. Create the pins before the labels, then
+  `labels.setBlockers(() => pins.rects())` and `pins.onChange(() => labels.refresh())`.
+- A view is `{ target: [x, y, z], distance, azimuthDeg, pitchDeg, fov }` in world units (y already
+  exaggerated); azimuth 0 looks north, pitch is the angle below the horizon. `VIEW_LIMITS` in
+  `camera.js` mirrors the control limits in `scene.js`: change both together.
+- Tours are one instanced fat-line draw call (not three's `Line2`: per-tour state, two widths,
+  dashes and dimming need one shader). Lines stay on the surface; only their depth is biased.
+  One purple family (`TOUR_COLORS`) that the danger, snow and slope scales do not use.
+- With an inset the rig owns `camera.aspect`, `camera.zoom` and the view offset; create it after
+  `createScene`. User input on the controls cancels a flight.
+- Label priority: selected summit, landmark peaks, tour summits (closer than 110 km), other peaks.
+
+`src/main.js` (lead): owns `state` and `data`, the live refresh, URL parameters (`datum`,
+`fixture`, `tour`, `region`, `zeit`, `layer`, `cam`, `intro`, `probe`) and every call into the
+views. `?probe=1` exposes `window.__app` (`state`, `data`, the views, `sampleAt(lon, lat)`,
+`onAction`, `refresh`) and sets the title to `ready=1 errors=N` after the first refresh.
 
 ## Condition card and Stream D: user interface
 
@@ -374,6 +430,19 @@ Actions sent to `onAction`: `{ type: 'refresh' }`, `{ type: 'layer', name, on }`
 `{ type: 'tour-hover', id | null }`, `{ type: 'station', id | null }`, `{ type: 'filter', filter }`,
 `{ type: 'fly-tour' }`, `{ type: 'overview' }`. The lead's `src/main.js` owns state, data loading
 and the 3D views, and calls `ui.update(buildViewModel(state, data))` after every change.
+
+As built (stream D):
+- `createUi(root, { onAction, onInsets, initial })` also returns `insets()` (CSS pixels the panels
+  cover, `{ left, right, top, bottom }`, also sent to `onInsets` and set as CSS variables on `#ui`)
+  and `destroy()`. The camera rig and the labels take these insets.
+- `state.filter` is `{ q, region, kind, difficulty, ascentMin, ascentMax }`; the `filter` action
+  carries the whole new filter or `null`; store `normalizeFilter(action.filter)`.
+- `state.hover` may carry `x` and `z` (model metres); then the readout adds the estimated snow depth.
+- The "Luftbild" switch shows only if `orthofoto` is a key of `state.layers`.
+- The card's "Zur Übersicht" sends `overview`, its close button `{ type: 'tour', id: null }`;
+  `fly-tour` toggles the flight along the route (`state.flying`).
+- Every `S.x.y` reference in `src/main.js` and `src/app/**` must resolve in `strings.de.js`
+  (a test checks this). All German text lives there.
 
 ## Report format for subagents
 
