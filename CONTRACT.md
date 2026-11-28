@@ -76,11 +76,11 @@ Static files in `public/data/static/` (all rasters are on the base grid, gzip in
 
 | File | Content |
 |---|---|
-| `terrain.meta.json` | `{ grid, pixel_m, heights: { file, dtype: 'u16', scale_m: 0.25, offset_m: -500, codec: 'rowdelta+gzip' }, steep: { file, dtype: 'u8', unit: 'deg', codec: 'gzip' }, regionId: { file, dtype: 'u8', codec: 'gzip' }, min_m, max_m, attribution, bakedAt }` |
+| `terrain.meta.json` | `{ grid, pixel_m, heights: { file, dtype: 'u16', scale_m: 0.25, offset_m: -500, codec: 'rowdelta+gzip' }, steep: { file, dtype: 'u8', unit: 'deg', codec: 'gzip' }, min_m, max_m, attribution, bakedAt }` |
 | `terrain.z10.bin` | heights |
-| `steep.z10.bin` | maximum slope in degrees inside each cell, computed from zoom 12 |
+| `steep.z10.bin` | slope in whole degrees that the steepest quarter of each cell reaches, measured at zoom 12 |
 | `regions.id.bin` | bits 0–6 region index (0–10), bit 7 set inside Bavaria |
-| `regions.json` | `{ attribution, regions: Region[] }` |
+| `regions.json` | `{ attribution, raster: { file, dtype: 'u8', codec: 'gzip' }, regions: Region[] }` |
 | `peaks.json` | `Peak[]` (stream B) |
 | `tours.json` | `Tour[]` (stream B) |
 

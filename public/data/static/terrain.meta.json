@@ -1,0 +1,29 @@
+{
+  "grid": {
+    "zoom": 10,
+    "tileSize": 512,
+    "px0": 276503,
+    "py0": 182467,
+    "width": 4865,
+    "height": 1511
+  },
+  "pixel_m": 51.590908884963326,
+  "heights": {
+    "file": "terrain.z10.bin",
+    "dtype": "u16",
+    "scale_m": 0.25,
+    "offset_m": -500,
+    "codec": "rowdelta+gzip"
+  },
+  "steep": {
+    "file": "steep.z10.bin",
+    "dtype": "u8",
+    "unit": "deg",
+    "codec": "gzip",
+    "from": "slope reached by the steepest quarter of each cell, measured at zoom 12"
+  },
+  "min_m": 396,
+  "max_m": 2942,
+  "attribution": "Geländemodell: Mapterhorn (tiles.mapterhorn.com); Bayern: Bayerische Vermessungsverwaltung – www.geodaten.bayern.de (CC BY 4.0); Österreich: BEV – Bundesamt für Eich- und Vermessungswesen (CC BY 4.0)",
+  "bakedAt": "2026-11-28T20:04:09.618Z"
+}

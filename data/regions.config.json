@@ -1,0 +1,15 @@
+{
+  "note": "Assumed treeline per avalanche region, used whenever the bulletin says 'treeline' instead of an elevation. 1700 m is a starting value for every region, to be adjusted by hand. Re-run `npm run bake:regions` after editing.",
+  "regions": {
+    "DE-BY-11": { "treeline_m": 1700 },
+    "DE-BY-12": { "treeline_m": 1700 },
+    "DE-BY-20": { "treeline_m": 1700 },
+    "DE-BY-30": { "treeline_m": 1700 },
+    "DE-BY-41": { "treeline_m": 1700 },
+    "DE-BY-42": { "treeline_m": 1700 },
+    "DE-BY-43": { "treeline_m": 1700 },
+    "DE-BY-51": { "treeline_m": 1700 },
+    "DE-BY-52": { "treeline_m": 1700 },
+    "DE-BY-60": { "treeline_m": 1700 }
+  }
+}
