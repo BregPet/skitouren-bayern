@@ -44,8 +44,12 @@ const REGION_WEATHER_ELE_M = 1600;
 const DETAIL_MARGIN_M = 400;
 /** Sun per half of the day: from the south-east in the morning, from the south-west in the afternoon. */
 const SUN = { am: [140, 24], pm: [222, 22] };
-/** The start view: the whole range seen from the south-west corner, like a model on a table. */
-const OVERVIEW_LOOK = { azimuthDeg: 34, pitchDeg: 37, padding: 0.02 };
+/**
+ * The start view: the whole range seen from the south-west, like a model on a table. On a tall,
+ * narrow free area (a phone) the camera looks further east, so the range runs up the screen.
+ */
+const OVERVIEW_LOOK = { wide: { azimuthDeg: 34, pitchDeg: 37, padding: 0.02 }, tall: { azimuthDeg: 66, pitchDeg: 40, padding: 0.02 } };
+const TALL_BELOW = 0.75; // free width / free height
 const HOVER_MS = 90;
 const MINUTE_MS = 60_000;
 const STALE_AFTER_MS = 15 * MINUTE_MS;
@@ -184,7 +188,14 @@ async function main() {
   const rangeBox = regions.reduce((box, { bbox }) => ({
     x0: Math.min(box.x0, bbox.x0), z0: Math.min(box.z0, bbox.z0), x1: Math.max(box.x1, bbox.x1), z1: Math.max(box.z1, bbox.z1),
   }), { x0: Infinity, z0: Infinity, x1: -Infinity, z1: -Infinity });
-  const overviewView = () => (regions.length ? rig.viewOfBox(rangeBox, { inset: insets(), ...OVERVIEW_LOOK }) : OVERVIEW);
+  const overviewView = () => {
+    if (!regions.length) return OVERVIEW;
+    const inset = insets();
+    const freeWidth = innerWidth - inset.left - inset.right;
+    const freeHeight = innerHeight - inset.top - inset.bottom;
+    const look = freeWidth < freeHeight * TALL_BELOW ? OVERVIEW_LOOK.tall : OVERVIEW_LOOK.wide;
+    return rig.viewOfBox(rangeBox, { inset, ...look });
+  };
 
   // ---------------------------------------------------------------- applying state to the views
 

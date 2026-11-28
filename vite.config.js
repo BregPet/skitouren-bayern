@@ -4,10 +4,11 @@ import { defineConfig } from 'vite';
 
 const root = import.meta.dirname;
 
-// Multi-page build: the app (index.html) plus every mockups/*.html spike or QA page.
+// The build holds the app only. The mockups/*.html test and review pages run on the dev server;
+// `BUILD_MOCKUPS=1 npm run build` adds them (they pull in the recorded test data).
 const input = {};
 if (existsSync(resolve(root, 'index.html'))) input.main = resolve(root, 'index.html');
-if (existsSync(resolve(root, 'mockups'))) {
+if (process.env.BUILD_MOCKUPS === '1' && existsSync(resolve(root, 'mockups'))) {
   for (const file of readdirSync(resolve(root, 'mockups'))) {
     if (file.endsWith('.html')) input[`mockups/${file.slice(0, -5)}`] = resolve(root, 'mockups', file);
   }

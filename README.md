@@ -13,8 +13,12 @@ Lawinenlagebericht noch die eigene Beurteilung im Gelände.
 npm install
 npm run dev            # http://localhost:5179
 npm test               # alle Tests (reine Logik, ohne Netz)
-npm run build          # statische Fassung in dist/
+npm run build          # statische Fassung in dist/ (nur die App, läuft aus jedem Unterordner)
 ```
+
+„Aktualisieren“ oben links holt Lagebericht, Stationen und Wetter neu; daneben steht je Quelle der
+Stand. Fällt eine Quelle aus, bleiben die anderen nutzbar. Bleibt die Seite offen, lädt sie beim
+Zurückkehren nach mehr als 15 Minuten von selbst nach.
 
 Nützliche Adressen:
 
@@ -23,7 +27,12 @@ Nützliche Adressen:
 | `/` | die App mit Live-Daten |
 | `/?datum=2026-02-15` | Lagebericht eines vergangenen Tages aus dem Archiv, als Archiv gekennzeichnet |
 | `/?fixture=2026-02-15` | aufgezeichneter Datensatz ohne Netzzugriff (Lagebericht vom 15.02.2026, Stationen und Wetter vom 28.11.2026) |
-| `/mockups/tours-qa.html` | Prüfseite für die Tourenauswahl |
+| `/?tour=osm:r2667740` | öffnet eine Tour mit ihrer Tourenkarte (die Adresse folgt der Auswahl, lässt sich also als Lesezeichen ablegen) |
+| `/?region=DE-BY-42` | öffnet eine Region |
+| `/?zeit=pm` | Nachmittag statt Vormittag |
+| `/?layer=schnee,-gefahr` | Ebenen ein- oder mit Minus ausschalten (`schnee`, `gefahr`, `gefahrenstellen`, `hangneigung`, `regionen`, `touren`, `gipfel`, `stationen`, `orthofoto`) |
+| `/?intro=0` | ohne Kameraflug zu Beginn |
+| `/mockups/tours-qa.html` | Prüfseite für die Tourenauswahl (nur auf dem Entwicklungsserver) |
 
 Solange der Lawinenwarndienst noch keinen Lagebericht veröffentlicht (vor Saisonbeginn), zeigt
 die App „kein Lagebericht vorhanden“. Die Lawinenebenen lassen sich dann nur über `?datum=` oder
@@ -91,12 +100,22 @@ src/app               Szene, Geländeansicht, Touren, Beschriftung, Stationen, K
 src/main.js           Zustand, Daten, Verdrahtung
 scripts/fetch|bake    Rohdaten holen und statische Dateien erzeugen
 public/data/static    gebackene Daten, public/data/fixtures aufgezeichnete Datensätze
-mockups               Testseiten, Prüfseiten, Bildschirmfotos, Headless-Skript
+mockups               Testseiten, Prüfseiten, Headless-Skript (Bildschirmfotos unter _shots, nicht im Repository)
 test                  Tests und Testdaten
 ```
 
 Alles unter `src/geo`, `src/domain` und die reinen Teile von `src/terrain` läuft ohne Browser
 und ist in Node getestet.
+
+Prüfen im Browser ohne Fenster (Entwicklungsserver muss laufen):
+
+```bash
+CHROME_GPU=metal zsh mockups/bench/chrome.sh debug '?fixture=2026-02-15&probe=1' 30000   # erwartet: ready=1 errors=0
+CHROME_GPU=metal zsh mockups/bench/chrome.sh shot  '?fixture=2026-02-15&probe=1' 30000 mockups/_shots/app.png 1440,987
+```
+
+Das klappt nur mit `?fixture=`: mit eingefrorener Uhr (`--virtual-time-budget`) werden die
+Live-Abfragen nicht fertig. Live-Daten in einem echten Browserfenster prüfen.
 
 ## Hinweise zur Weitergabe
 
