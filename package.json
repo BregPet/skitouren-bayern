@@ -1,0 +1,28 @@
+{
+  "name": "skitouren-bayern",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "3D-Modell der Bayerischen Alpen mit Skitouren, Schneelage, Lawinenlagebericht und Bergwetter",
+  "scripts": {
+    "dev": "vite --port 5179 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --port 5179 --strictPort",
+    "test": "node --test 'test/*.test.js'",
+    "fetch:terrain": "node scripts/fetch/terrain.mjs",
+    "fetch:regions": "node scripts/fetch/regions.mjs",
+    "fetch:osm": "node scripts/fetch/osm.mjs",
+    "bake:terrain": "node scripts/bake/terrain.mjs",
+    "bake:regions": "node scripts/bake/regions.mjs",
+    "bake:peaks": "node scripts/bake/peaks.mjs",
+    "bake:tours": "node scripts/bake/tours.mjs",
+    "snapshot": "node scripts/snapshot-live.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "sharp": "0.35.5",
+    "vite": "8.4.0"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+# downloaded tiles and other regenerable caches
+data/cache/
+.playwright-mcp/
+*.log

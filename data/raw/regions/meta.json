@@ -1,0 +1,17 @@
+{
+  "fetchedAt": "2026-11-28T19:49:19.026Z",
+  "files": {
+    "DE-BY_micro-regions.geojson": {
+      "url": "https://regions.avalanches.org/micro-regions/DE-BY_micro-regions.geojson.json",
+      "bytes": 78750
+    },
+    "names.de.json": {
+      "url": "https://regions.avalanches.org/micro-regions_names/de.json",
+      "bytes": 25908
+    },
+    "bayern.geojson": {
+      "url": "https://nominatim.openstreetmap.org/search?state=Bayern&country=Deutschland&format=geojson&polygon_geojson=1&limit=1",
+      "bytes": 2798196
+    }
+  }
+}
