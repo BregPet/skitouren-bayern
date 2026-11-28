@@ -233,20 +233,25 @@ test('summarizeWeather: real data, Rotwand on 28 Nov 2026 at 21:20 Berlin time',
   });
   assert.deepEqual(summary.next24, {
     hours: 24, snowfall_cm: 0, precip_mm: 0, freezingLevelMin_m: 2075, freezingLevelMax_m: 2720,
+    snowfallHeightMin_m: null, snowfallHeightMax_m: null, // a dry day: no snowfall line
     wind700Max_kmh: 24.4, wind700MaxDir_deg: 299, gustMax_kmh: 21.2, cloudMean_pct: 57, visibilityMin_m: 21500,
   });
   assert.deepEqual(summary.next48, {
     hours: 48, snowfall_cm: 1.9, precip_mm: 2.8, freezingLevelMin_m: 1150, freezingLevelMax_m: 2720,
+    snowfallHeightMin_m: 1220, snowfallHeightMax_m: 1290, // the six wet hours of 30 Nov, 06:00 to 11:00 UTC
     wind700Max_kmh: 24.4, wind700MaxDir_deg: 299, gustMax_kmh: 26.6, cloudMean_pct: 77, visibilityMin_m: 240,
   });
   assert.deepEqual(summary.days, [
     // The UTC series starts at 01:00 Berlin time, so today lacks its first hour.
     { date: '2026-11-28', hours: 23, snowfall_cm: 0, tempMin_c: -10.5, tempMax_c: -5.8, freezingLevelMin_m: 830,
-      freezingLevelMax_m: 2470, wind700Max_kmh: 24.3, wind700MaxDir_deg: 96, cloudMean_pct: 46 },
+      freezingLevelMax_m: 2470, snowfallHeightMin_m: null, snowfallHeightMax_m: null,
+      wind700Max_kmh: 24.3, wind700MaxDir_deg: 96, cloudMean_pct: 46 },
     { date: '2026-11-29', hours: 24, snowfall_cm: 0, tempMin_c: -10.7, tempMax_c: -1.3, freezingLevelMin_m: 1888,
-      freezingLevelMax_m: 2720, wind700Max_kmh: 24.4, wind700MaxDir_deg: 299, cloudMean_pct: 66 },
+      freezingLevelMax_m: 2720, snowfallHeightMin_m: null, snowfallHeightMax_m: null,
+      wind700Max_kmh: 24.4, wind700MaxDir_deg: 299, cloudMean_pct: 66 },
     { date: '2026-11-30', hours: 24, snowfall_cm: 1.9, tempMin_c: -7.6, tempMax_c: -3.4, freezingLevelMin_m: 1060,
-      freezingLevelMax_m: 1750, wind700Max_kmh: 21.7, wind700MaxDir_deg: 336, cloudMean_pct: 93 },
+      freezingLevelMax_m: 1750, snowfallHeightMin_m: 1220, snowfallHeightMax_m: 1290,
+      wind700Max_kmh: 21.7, wind700MaxDir_deg: 336, cloudMean_pct: 93 },
   ]);
   assertClean(summary);
 });
@@ -256,12 +261,16 @@ test('summarizeWeather: real data, Zugspitze', () => {
   assert.equal(summary.current.temp_c, -8);
   assert.deepEqual(summary.next48, {
     hours: 48, snowfall_cm: 4.4, precip_mm: 6.4, freezingLevelMin_m: 1410, freezingLevelMax_m: 2750,
+    snowfallHeightMin_m: 2000, snowfallHeightMax_m: 2100,
     wind700Max_kmh: 24.4, wind700MaxDir_deg: 297, gustMax_kmh: 28.1, cloudMean_pct: 77, visibilityMin_m: 380,
   });
-  assert.deepEqual(summary.days.map((day) => [day.date, day.hours, day.snowfall_cm, day.cloudMean_pct]), [
-    ['2026-11-28', 23, 0, 0],
-    ['2026-11-29', 24, 0, 70],
-    ['2026-11-30', 24, 4.4, 90],
+  assert.deepEqual(summary.next24.snowfallHeightMin_m, null);
+  assert.deepEqual(summary.next24.snowfallHeightMax_m, null);
+  const figures = (day) => [day.date, day.hours, day.snowfall_cm, day.cloudMean_pct, day.snowfallHeightMin_m, day.snowfallHeightMax_m];
+  assert.deepEqual(summary.days.map(figures), [
+    ['2026-11-28', 23, 0, 0, null, null],
+    ['2026-11-29', 24, 0, 70, null, null],
+    ['2026-11-30', 24, 4.4, 90, 2000, 2100],
   ]);
   assertClean(summary);
 });
@@ -293,6 +302,7 @@ test('summarizeWeather: the end of the icon_d2 range shows up as fewer hours, ne
 test('summarizeWeather: no data gives nulls and empty lists', () => {
   const nothing = {
     hours: 0, snowfall_cm: null, precip_mm: null, freezingLevelMin_m: null, freezingLevelMax_m: null,
+    snowfallHeightMin_m: null, snowfallHeightMax_m: null,
     wind700Max_kmh: null, wind700MaxDir_deg: null, gustMax_kmh: null, cloudMean_pct: null, visibilityMin_m: null,
   };
   const expected = { current: null, next24: nothing, next48: nothing, days: [] };
@@ -390,4 +400,40 @@ test('summarizeWeather: snowfall is the sum of the preceding hour, so the midnig
     ['2026-01-11', 24, 3],
     ['2026-01-12', 24, 0],
   ]);
+});
+
+test('summarizeWeather: the snowfall line spans only the hours with precipitation', () => {
+  const hours = 72;
+  const precip_mm = filled(hours, 0);
+  const snowfallHeight_m = filled(hours, 3000); // dry hours carry a value too: it must not count
+  const wet = (i, mm, height_m) => {
+    precip_mm[i] = mm;
+    snowfallHeight_m[i] = height_m;
+  };
+  // The series starts on 10 Jan at 00:00 Berlin time; now is index 10.
+  wet(5, 2, 400); // before now: counts for the day, not for the windows
+  wet(12, 1, 1400);
+  wet(14, 0.1, 900);
+  wet(15, 3, null); // wet, but no snowfall height: skipped
+  wet(16, null, 200); // no precipitation value: skipped
+  wet(24, 1, 1800); // stamped 11 Jan 00:00: the precipitation fell on 10 Jan
+  wet(40, 2, 2100); // 11 Jan 16:00: inside 48 h, outside 24 h
+  const series = seriesOf('2026-01-09T23:00:00Z', hours, { precip_mm, snowfallHeight_m });
+  const summary = summarizeWeather(series, new Date('2026-01-10T09:00:00Z'));
+  assert.deepEqual([summary.next24.snowfallHeightMin_m, summary.next24.snowfallHeightMax_m], [900, 1800]);
+  assert.deepEqual([summary.next48.snowfallHeightMin_m, summary.next48.snowfallHeightMax_m], [900, 2100]);
+  assert.deepEqual(summary.days.map((day) => [day.date, day.snowfallHeightMin_m, day.snowfallHeightMax_m]), [
+    ['2026-01-10', 400, 1800], // the same hours as the day's sums: stamps 01:00 to 24:00
+    ['2026-01-11', 2100, 2100],
+    ['2026-01-12', null, null],
+  ]);
+  assertClean(summary);
+
+  // A single wet hour gives the same value twice; a wet hour without any snowfall height gives nulls.
+  const one = seriesOf('2026-01-10T00:00:00Z', 24, { precip_mm: filled(24, 0).with(15, 1), snowfallHeight_m: filled(24, 1500) });
+  const single = summarizeWeather(one, new Date('2026-01-10T12:00:00Z')).next24;
+  assert.deepEqual([single.snowfallHeightMin_m, single.snowfallHeightMax_m], [1500, 1500]);
+  const blind = summarizeWeather(seriesOf('2026-01-10T00:00:00Z', 24, { precip_mm: filled(24, 1) }), new Date('2026-01-10T12:00:00Z'));
+  assert.deepEqual([blind.next24.snowfallHeightMin_m, blind.next24.snowfallHeightMax_m], [null, null]);
+  assert.deepEqual([blind.days[0].snowfallHeightMin_m, blind.days[0].snowfallHeightMax_m], [null, null]);
 });

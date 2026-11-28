@@ -187,6 +187,13 @@ function strongestWind(series, rows) {
   return { wind700Max_kmh: series.wind700_kmh[best], wind700MaxDir_deg: isNum(dir) ? dir : null };
 }
 
+/** Lowest and highest snowfall height over the rows with precipitation; both null if there is no such row. */
+function snowfallLine(series, rows) {
+  const wet = rows.filter((i) => isNum(series.precip_mm?.[i]) && series.precip_mm[i] > 0);
+  const heights = valuesOf(series, 'snowfallHeight_m', wet);
+  return { snowfallHeightMin_m: minOf(heights), snowfallHeightMax_m: maxOf(heights) };
+}
+
 function windowSummary(series, rows) {
   const levels = valuesOf(series, 'freezingLevel_m', rows);
   return {
@@ -195,6 +202,7 @@ function windowSummary(series, rows) {
     precip_mm: sumOf(valuesOf(series, 'precip_mm', rows), 1),
     freezingLevelMin_m: minOf(levels),
     freezingLevelMax_m: maxOf(levels),
+    ...snowfallLine(series, rows),
     ...strongestWind(series, rows),
     gustMax_kmh: maxOf(valuesOf(series, 'gust10_kmh', rows)),
     cloudMean_pct: meanOf(valuesOf(series, 'cloud_pct', rows)),
@@ -213,6 +221,7 @@ function daySummary(series, date, rows, sumRows) {
     tempMax_c: maxOf(temps),
     freezingLevelMin_m: minOf(levels),
     freezingLevelMax_m: maxOf(levels),
+    ...snowfallLine(series, sumRows), // the hours of the day's sums, since precipitation picks them
     ...strongestWind(series, rows),
     cloudMean_pct: meanOf(valuesOf(series, 'cloud_pct', rows)),
   };
@@ -224,14 +233,16 @@ function daySummary(series, date, rows, sumRows) {
  * - `current`: the hour with data nearest to now (the earlier one on a tie), `{ time: ISO string, ...one value
  *   per Series field }`, or `null` if no such hour lies within one hour of now.
  * - `next24`, `next48`: the hours with `now < time <= now + 24 h / 48 h`:
- *   `{ hours, snowfall_cm, precip_mm, freezingLevelMin_m, freezingLevelMax_m, wind700Max_kmh, wind700MaxDir_deg,
- *   gustMax_kmh, cloudMean_pct, visibilityMin_m }`. `hours` counts the hours that had data (24 or 48 when
- *   complete); sums and means run over those hours only.
+ *   `{ hours, snowfall_cm, precip_mm, freezingLevelMin_m, freezingLevelMax_m, snowfallHeightMin_m,
+ *   snowfallHeightMax_m, wind700Max_kmh, wind700MaxDir_deg, gustMax_kmh, cloudMean_pct, visibilityMin_m }`.
+ *   `hours` counts the hours that had data (24 or 48 when complete); sums and means run over those hours only.
+ *   The snowfall line (`snowfallHeightMin_m`, `snowfallHeightMax_m`) spans only the hours with precipitation
+ *   above 0 mm that have a snowfall height; without such an hour both are `null`.
  * - `days`: up to three Europe/Berlin calendar days starting today, each
  *   `{ date: 'YYYY-MM-DD', hours, snowfall_cm, tempMin_c, tempMax_c, freezingLevelMin_m, freezingLevelMax_m,
- *   wind700Max_kmh, wind700MaxDir_deg, cloudMean_pct }` over the whole day, hours before now included. A day
- *   without data is left out. `snowfall_cm` takes the sums stamped 01:00 to 24:00, because each one covers the
- *   hour before its time.
+ *   snowfallHeightMin_m, snowfallHeightMax_m, wind700Max_kmh, wind700MaxDir_deg, cloudMean_pct }` over the
+ *   whole day, hours before now included. A day without data is left out. `snowfall_cm` and the snowfall line
+ *   take the hours stamped 01:00 to 24:00, because each sum covers the hour before its time.
  * @param {object} series one Series from normalizeWeather
  * @param {Date} now
  */
