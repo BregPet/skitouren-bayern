@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#070b11">
+  <meta name="description" content="3D-Modell der Bayerischen Alpen mit Skitouren, Schneelage, Lawinenlagebericht und Bergwetter">
+  <title>Skitouren Bayern</title>
+  <link rel="stylesheet" href="/src/app/app.css">
+</head>
+<body>
+  <!-- The 3D canvas goes in here (src/main.js). -->
+  <div id="view" role="img" aria-label="3D-Modell der Bayerischen Alpen"></div>
+  <!-- The interface floats over it (src/app/ui/index.js). -->
+  <div id="ui"></div>
+  <!-- Shown until the terrain is on screen: add the class "is-done" (fades out), then set hidden. -->
+  <div id="loading" class="loading" role="status">
+    <svg viewBox="0 0 120 44" aria-hidden="true"><path d="M2 40l20-22 10 9 16-23 14 19 9-8 12 14 10-7 25 18"/></svg>
+    <span id="loading-text">Gelände wird geladen</span>
+    <p id="loading-error" class="loading-error" hidden></p>
+  </div>
+  <noscript>
+    <p style="position:fixed;inset:auto 0 0 0;margin:0;padding:16px;text-align:center">Diese Anwendung braucht JavaScript.</p>
+  </noscript>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
