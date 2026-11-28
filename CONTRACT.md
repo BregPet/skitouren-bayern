@@ -150,7 +150,25 @@ open bounds are ∓1e5):
 | 14 | am band count | pm band count | problem count | `treeline_m` |
 | 15 | max am | max pm | 0 | 0 |
 
-More than three bands or four problems: keep the highest-rated bands' boundaries / the first four problems.
+More than three bands: the lowest-rated neighbours are merged and the merged band takes the higher
+rating, so the texture never understates. More than four problems: the first four.
+
+As built (stream C1, verified on 13 real days):
+- `RegionBulletin` also carries `treeline_m` (the value used for its "treeline" bounds).
+- Identical `earlier` and `later` problems are merged into one `all_day` problem (split days list
+  every problem twice). After merging no sampled day has more than four problems.
+- A period's own ratings win; `all_day` ratings fill the elevations they leave open.
+- A problem with an unknown type string is kept (packed type index 0, "used" 1); the UI needs a
+  fallback label. `PROBLEM_TYPES` order: new_snow, wind_slab, persistent_weak_layers, wet_snow,
+  gliding_snow, cornices, no_distinct_avalanche_problem, favourable_situation. The last two (packed
+  type 7 and 8) are not hazards: the `gefahrenstellen` layer must not paint them.
+- `ratingAt` is a hard step at a bound (lower inclusive, upper exclusive); the map blends ±100 m
+  around a treeline bound. Cards therefore say that the treeline is an assumed elevation.
+- Text fields keep "\n" paragraph breaks and may contain "<": render with `textContent` and
+  `white-space: pre-line`. `stability`, `frequency`, `size` are always null in the Bavarian feed.
+- Validity runs 17:00 to 17:00 local time; the feed returns 404 out of season.
+- Fixtures: 2026-02-15 (all "treeline"), 2026-04-13 (1,500 m bounds), 2026-04-08 and 2026-04-25
+  (real morning/afternoon splits), 2026-03-26 (unscheduled morning update, rating 4).
 
 ## Stream C2: stations and snow model
 

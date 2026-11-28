@@ -1,0 +1,299 @@
+{
+  "bulletins" : [ {
+    "publicationTime" : "2026-03-26T06:48:36Z",
+    "validTime" : {
+      "startTime" : "2026-03-25T16:00:00Z",
+      "endTime" : "2026-03-26T16:00:00Z"
+    },
+    "unscheduled" : true,
+    "source" : {
+      "person" : {
+        "name" : "Lawinenwarndienst Bayern"
+      }
+    },
+    "avalancheActivity" : {
+      "highlights" : "Viel Neuschnee: Lawinen können groß werden.",
+      "comment" : "Die Lawinengefahr ist oberhalb der Waldgrenze groß, unterhalb davon mäßig. Das Hauptproblem ist der Neuschnee. Die vielen Gefahrenstellen sind im kammnahen Steilgelände aller Expositionen, hinter Hangkanten sowie in Rinnen und Mulden. Schneebrett- und Lockerschneelawinen können sich von selbst lösen und groß werden.\n\nVor allem im Allgäu können sich auf vormals aperen, sehr steilen Wiesenhängen Gleitschneelawinen von selbst lösen. Sie können mittlere Größe erreichen."
+    },
+    "snowpackStructure" : {
+      "comment" : "Es fielen bereits an die 50 cm Neuschnee lokal auch mehr. Der Schneefall wurde abschnittsweise mit starkem, teils stürmischem Wind aus nordwestlicher Richtung begleitet. Es schneit weiter. Der viele Neu- und Triebschnee kommt in den Nordseiten höherer Lagen auf lockerem Schnee zum Liegen und ist störanfällig. Auch Innerhalb des Triebschnees sind schwache, störanfällige Schichten eingelagert. Die Triebschneeansammlungen sind groß und teils vom Neuschnee überdeckt. In den Hochlagen sind oberflächennah schwache Schichten aus kantigen Kristallen zu finden. Ansonsten ist die darunterliegende Altschneedecke allgemein gut verfestigt. In den Südseiten bedeckt der Neuschnee den vormals aperen Boden und kommt ins Gleiten."
+    },
+    "tendency" : [ {
+      "highlights" : "Die Lawinengefahr wird nach den Neuschneefällen etwas zurückgehen.",
+      "validTime" : {
+        "startTime" : "2026-03-26T16:00:00Z",
+        "endTime" : "2026-03-27T16:00:00Z"
+      }
+    } ],
+    "customData" : {
+      "ALBINA" : {
+        "mainDate" : "2026-03-26"
+      },
+      "LWD_Tyrol" : {
+        "dangerPatterns" : [ ]
+      }
+    },
+    "avalancheProblems" : [ {
+      "problemType" : "new_snow",
+      "elevation" : {
+        "lowerBound" : "treeline"
+      },
+      "validTimePeriod" : "all_day",
+      "customData" : {
+        "ALBINA" : {
+          "avalancheType" : "slab"
+        }
+      },
+      "aspects" : [ "S", "NE", "N", "SW", "SE", "W", "E", "NW" ]
+    }, {
+      "problemType" : "new_snow",
+      "elevation" : {
+        "upperBound" : "treeline"
+      },
+      "validTimePeriod" : "all_day",
+      "customData" : {
+        "ALBINA" : {
+          "avalancheType" : "slab"
+        }
+      },
+      "aspects" : [ "S", "NE", "N", "SW", "SE", "W", "E", "NW" ]
+    }, {
+      "problemType" : "persistent_weak_layers",
+      "elevation" : {
+        "lowerBound" : "2000"
+      },
+      "validTimePeriod" : "all_day",
+      "customData" : {
+        "ALBINA" : {
+          "avalancheType" : "slab"
+        }
+      },
+      "aspects" : [ "NE", "N", "NW" ]
+    }, {
+      "problemType" : "gliding_snow",
+      "elevation" : {
+        "upperBound" : "2000"
+      },
+      "validTimePeriod" : "all_day",
+      "customData" : {
+        "ALBINA" : {
+          "avalancheType" : "glide"
+        }
+      },
+      "aspects" : [ "S", "SW", "SE" ]
+    } ],
+    "bulletinID" : "b5909bc1-9405-4ee3-942a-6e629901f983",
+    "dangerRatings" : [ {
+      "mainValue" : "moderate",
+      "elevation" : {
+        "upperBound" : "treeline"
+      },
+      "validTimePeriod" : "all_day"
+    }, {
+      "mainValue" : "high",
+      "elevation" : {
+        "lowerBound" : "treeline"
+      },
+      "validTimePeriod" : "all_day"
+    } ],
+    "lang" : "de",
+    "regions" : [ {
+      "name" : "Werdenfelser Alpen",
+      "regionID" : "DE-BY-30"
+    }, {
+      "name" : "Allgäuer Alpen Mitte",
+      "regionID" : "DE-BY-12"
+    } ]
+  }, {
+    "publicationTime" : "2026-03-26T06:48:36Z",
+    "validTime" : {
+      "startTime" : "2026-03-25T16:00:00Z",
+      "endTime" : "2026-03-26T16:00:00Z"
+    },
+    "unscheduled" : true,
+    "source" : {
+      "person" : {
+        "name" : "Lawinenwarndienst Bayern"
+      }
+    },
+    "avalancheActivity" : {
+      "highlights" : "Anzahl und Umfang der Gefahrenstellen nehmen mit der Höhe zu.",
+      "comment" : "Die Lawinengefahr ist oberhalb der Waldgrenze erheblich, unterhalb davon mäßig. Das Hauptproblem ist der Neuschnee. Die Gefahrenstellen sind im kammnahen Steilgelände aller Expositionen, hinter Hangkanten sowie in Rinnen und Mulden. Schneebrett- und Lockerschneelawinen können sich von selbst lösen und mittlere Größe erreichen. Vereinzelt können Lawinen mit großer Zusatzbelastung, beispielsweise durch eine oberflächliche Lawine, in tiefer liegenden Schwachschichten ausgelöst werden und groß werden.\n\nVor allem im Allgäu können sich auf vormals aperen, sehr steilen Wiesenhängen Gleitschneelawinen von selbst lösen. Sie können mittlere Größe erreichen."
+    },
+    "snowpackStructure" : {
+      "comment" : "Vor allem in den westlichen Regionen sind bis bereits bis zu 40 cm Neuschnee gefallen. Dieser von starkem, teils stürmischem Wind aus nordwestlicher Richtung begleitet. Es schneit weiter. Der Neu- und Triebschnee kommt in den Nordseiten höherer Lagen auf lockerem Schnee zum Liegen und ist störanfällig. Auch Innerhalb des Triebschnees sind schwache, störanfällige Schichten eingelagert. Die Triebschneeansammlungen werden groß und sind teils vom Neuschnee überdeckt. In den Hochlagen sind oberflächennah schwache Schichten aus kantigen Kristallen zu finden. Ansonsten ist die darunterliegende Altschneedecke allgemein gut verfestigt. In den Südseiten bedeckt der Neuschnee den vormals aperen Boden und kommt ins Gleiten."
+    },
+    "tendency" : [ {
+      "highlights" : "Mit Wind kann der Triebschnee zum Problem werden.",
+      "validTime" : {
+        "startTime" : "2026-03-26T16:00:00Z",
+        "endTime" : "2026-03-27T16:00:00Z"
+      }
+    } ],
+    "customData" : {
+      "ALBINA" : {
+        "mainDate" : "2026-03-26"
+      },
+      "LWD_Tyrol" : {
+        "dangerPatterns" : [ ]
+      }
+    },
+    "avalancheProblems" : [ {
+      "problemType" : "new_snow",
+      "elevation" : {
+        "lowerBound" : "treeline"
+      },
+      "validTimePeriod" : "all_day",
+      "customData" : {
+        "ALBINA" : {
+          "avalancheType" : "slab"
+        }
+      },
+      "aspects" : [ "S", "NE", "N", "SW", "SE", "W", "E", "NW" ]
+    }, {
+      "problemType" : "new_snow",
+      "elevation" : {
+        "upperBound" : "treeline"
+      },
+      "validTimePeriod" : "all_day",
+      "customData" : {
+        "ALBINA" : {
+          "avalancheType" : "slab"
+        }
+      },
+      "aspects" : [ "S", "NE", "N", "SW", "SE", "W", "E", "NW" ]
+    }, {
+      "problemType" : "persistent_weak_layers",
+      "elevation" : {
+        "lowerBound" : "2000"
+      },
+      "validTimePeriod" : "all_day",
+      "customData" : {
+        "ALBINA" : {
+          "avalancheType" : "slab"
+        }
+      },
+      "aspects" : [ "NE", "N", "NW" ]
+    }, {
+      "problemType" : "gliding_snow",
+      "elevation" : {
+        "upperBound" : "2000"
+      },
+      "validTimePeriod" : "all_day",
+      "customData" : {
+        "ALBINA" : {
+          "avalancheType" : "glide"
+        }
+      },
+      "aspects" : [ "S", "SW", "SE" ]
+    } ],
+    "bulletinID" : "93dca57e-f46b-4b8e-a7d3-0bf896e9d5e0",
+    "dangerRatings" : [ {
+      "mainValue" : "moderate",
+      "elevation" : {
+        "upperBound" : "treeline"
+      },
+      "validTimePeriod" : "all_day"
+    }, {
+      "mainValue" : "considerable",
+      "elevation" : {
+        "lowerBound" : "treeline"
+      },
+      "validTimePeriod" : "all_day"
+    } ],
+    "lang" : "de",
+    "regions" : [ {
+      "name" : "Berchtesgadener Alpen",
+      "regionID" : "DE-BY-60"
+    }, {
+      "name" : "Allgäuer Voralpen",
+      "regionID" : "DE-BY-11"
+    }, {
+      "name" : "Ammergauer Alpen Nord",
+      "regionID" : "DE-BY-20"
+    } ]
+  }, {
+    "publicationTime" : "2026-03-26T06:48:36Z",
+    "validTime" : {
+      "startTime" : "2026-03-25T16:00:00Z",
+      "endTime" : "2026-03-26T16:00:00Z"
+    },
+    "unscheduled" : true,
+    "source" : {
+      "person" : {
+        "name" : "Lawinenwarndienst Bayern"
+      }
+    },
+    "avalancheActivity" : {
+      "highlights" : "Gefahrenstellen liegen überwiegend in den windabgewandten Bereichen.",
+      "comment" : "Die Lawinengefahr ist oberhalb der Waldgrenze mäßig, darunter gering. Triebschnee ist das Hauptproblem. Die Gefahrenstellen befinden sich im kammnahen Steilgelände der Expositionen Nord bis Ost sowie in eingewehten Rinnen und Mulden. Schneebrettlawinen können mit geringer Zusatzbelastung ausgelöst werden und bleiben meist klein.\n\nAuf vormals aperen, sehr steilen Wiesenhängen können sich kleine Gleitschneelawinen von selbst lösen."
+    },
+    "snowpackStructure" : {
+      "comment" : "Es fallen an die 20 bis 30 cm Neuschnee mit starkem, teils stürmischem Wind aus nordwestlicher Richtung. Der Neu- und Triebschnee kommt, wo noch Schnee liegt, verbreitet auf einer schwach feuchten Altschneeoberfläche zum Liegen. Nur in sehr steilen Nordseiten höherer Lagen liegt er vereinzelt auf lockerem Schnee. Innerhalb des Triebschnees können schwache, störanfällige Schichten eingelagert sein. Die Altschneedecke ist allgemein gut verfestigt und schwach feucht. Vormals aperer Boden wird vom Neuschnee bedeckt."
+    },
+    "tendency" : [ {
+      "highlights" : "Es bleibt windig. Das Triebschneeproblem kann etwas größer werden.",
+      "validTime" : {
+        "startTime" : "2026-03-26T16:00:00Z",
+        "endTime" : "2026-03-27T16:00:00Z"
+      }
+    } ],
+    "customData" : {
+      "ALBINA" : {
+        "mainDate" : "2026-03-26"
+      },
+      "LWD_Tyrol" : {
+        "dangerPatterns" : [ ]
+      }
+    },
+    "avalancheProblems" : [ {
+      "problemType" : "wind_slab",
+      "elevation" : {
+        "lowerBound" : "treeline"
+      },
+      "validTimePeriod" : "all_day",
+      "customData" : {
+        "ALBINA" : {
+          "avalancheType" : "slab"
+        }
+      },
+      "aspects" : [ "NE", "N", "E", "SE" ]
+    } ],
+    "bulletinID" : "315ab152-e8e5-4d0f-bf71-04e2651277ef",
+    "dangerRatings" : [ {
+      "mainValue" : "low",
+      "elevation" : {
+        "upperBound" : "treeline"
+      },
+      "validTimePeriod" : "all_day"
+    }, {
+      "mainValue" : "moderate",
+      "elevation" : {
+        "lowerBound" : "treeline"
+      },
+      "validTimePeriod" : "all_day"
+    } ],
+    "lang" : "de",
+    "regions" : [ {
+      "name" : "Chiemgauer Alpen Ost",
+      "regionID" : "DE-BY-52"
+    }, {
+      "name" : "Bayrische Voralpen West",
+      "regionID" : "DE-BY-41"
+    }, {
+      "name" : "Chiemgauer Alpen West",
+      "regionID" : "DE-BY-51"
+    }, {
+      "name" : "Bayrische Voralpen Ost",
+      "regionID" : "DE-BY-43"
+    }, {
+      "name" : "Bayrische Voralpen Mitte",
+      "regionID" : "DE-BY-42"
+    } ]
+  } ],
+  "customData" : {
+    "ALBINA" : {
+      "generalHeadline" : "Viel Neuschnee in den westlichen Hochlagen: regional große Lawinengefahr"
+    }
+  }
+}
