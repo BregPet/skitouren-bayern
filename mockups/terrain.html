@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stream A1: Geländeansicht</title>
+  <link rel="stylesheet" href="./mockups.css">
+  <style>
+    .panel { font-size: 12px; max-height: calc(100vh - 36px); overflow-y: auto; }
+    .panel h2 { margin: 10px 0 2px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.7; }
+    .panel h2:first-child { margin-top: 0; }
+    .panel label { display: grid; grid-template-columns: 104px 1fr 30px; align-items: center; gap: 6px; margin: 3px 0; }
+    .panel input[type=range] { width: 100%; }
+    .panel output { text-align: right; font-variant-numeric: tabular-nums; opacity: 0.8; }
+    .panel .row { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
+    .panel button, .panel select { font: inherit; color: inherit; background: rgb(255 255 255 / 0.12); border: 1px solid rgb(255 255 255 / 0.25); border-radius: 4px; padding: 3px 8px; cursor: pointer; }
+    .panel button[aria-pressed=true] { background: rgb(255 255 255 / 0.4); color: #111; }
+    .panel p { margin: 4px 0; opacity: 0.8; }
+    .credit { position: fixed; left: 8px; bottom: 6px; font-size: 10px; color: #f2f2f2; text-shadow: 0 0 3px #000, 0 0 2px #000; pointer-events: none; max-width: 70vw; }
+  </style>
+</head>
+<body>
+  <div id="view" style="position:fixed;inset:0"></div>
+  <div class="panel" id="panel" hidden></div>
+  <div class="credit" id="credit"></div>
+  <script type="module" src="./terrain.js"></script>
+</body>
+</html>
