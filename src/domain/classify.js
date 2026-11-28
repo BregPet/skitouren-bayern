@@ -7,7 +7,7 @@ export const SECTORS = Object.freeze(['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'
 
 /** A problem zone is only drawn on slopes at least this steep. */
 export const PROBLEM_MIN_SLOPE_DEG = 30;
-/** Width of the soft transition the shader draws around a "treeline" bound. */
+/** Half-width of the soft transition the shader draws around a "treeline" bound (bound - blend to bound + blend). */
 export const TREELINE_BLEND_M = 100;
 /** Lower limits of the steepness classes. */
 export const SLOPE_CLASSES_DEG = Object.freeze([30, 35, 40]);

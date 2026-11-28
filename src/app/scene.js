@@ -32,7 +32,7 @@ export function createScene(container, { exaggeration = DEFAULT_EXAGGERATION, pi
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, pixelRatioCap));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.8;
+  renderer.toneMappingExposure = 0.5;
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -57,9 +57,9 @@ export function createScene(container, { exaggeration = DEFAULT_EXAGGERATION, pi
   // Sky dome follows the camera so it never clips; the sun direction is shared with the terrain shader.
   const sunDir = new THREE.Vector3();
   const sky = new Sky();
-  sky.material.uniforms.turbidity.value = 4;
-  sky.material.uniforms.rayleigh.value = 1.4;
-  sky.material.uniforms.mieCoefficient.value = 0.004;
+  sky.material.uniforms.turbidity.value = 2;
+  sky.material.uniforms.rayleigh.value = 1.2;
+  sky.material.uniforms.mieCoefficient.value = 0.003;
   sky.material.uniforms.mieDirectionalG.value = 0.8;
   scene.add(sky);
 

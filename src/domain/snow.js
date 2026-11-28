@@ -283,7 +283,8 @@ export function looError(stations, { now = new Date(), maxAge_h = 6, regions = n
  * Texel (i, j) at index 4 * (j * width + i) = (snowline_m, gradient_cm_per_m, conf, cap_cm) at
  * x = x0 + (i + 0.5) / width * (x1 - x0), z = z0 + (j + 0.5) / height * (z1 - z0).
  * The shader computes hs = clamp(gradient * (ele - snowline), 0, cap). `conf` is the spatial
- * confidence; the elevation part (model.support +- 300 m) is left to the shader.
+ * confidence; the elevation part is left to the shader, which reads the stations' elevation
+ * range from `support = { minEle_m, maxEle_m, margin_m }` (null without a model).
  * @param {object|null} model SnowModel; null gives a texture that draws nothing
  * @param {{x0:number,z0:number,x1:number,z1:number}} bounds model metres
  */
@@ -301,7 +302,8 @@ export function packSnow(model, bounds, { width = 64, height = 20 } = {}) {
       data[o + 3] = p.cap_cm;
     }
   }
-  return { data, width, height, bounds: { x0, z0, x1, z1 } };
+  const support = model?.support ? { ...model.support, margin_m: SUPPORT_MARGIN_M } : null;
+  return { data, width, height, bounds: { x0, z0, x1, z1 }, support };
 }
 
 /**
