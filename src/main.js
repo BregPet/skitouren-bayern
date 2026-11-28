@@ -123,7 +123,10 @@ async function main() {
     card: null,
     attribution: staticData.attribution,
   };
-  const tourWeather = new Map(); // tour id -> summary at its highest point
+  // Weather is kept as hourly series and summarised for `state.now`, so "now" and "next 24 hours"
+  // follow the clock while the page stays open.
+  let regionSeries = {};        // region id -> series at the region centre
+  const tourSeries = new Map(); // tour id -> series at its highest point
 
   const source = FIXTURE
     ? createSource({ mode: 'fixture', fixture: FIXTURE, base: new URL('data/', document.baseURI).href })
@@ -225,10 +228,16 @@ async function main() {
         archive: state.sources.bulletin.archive === true,
         snowModel: data.snowModel,
         stations: data.stations,
-        weather: tourWeather.get(tour.id) ?? null,
+        weather: tourSeries.has(tour.id) ? summarizeWeather(tourSeries.get(tour.id), state.now) : null,
         now: state.now,
       })
       : null;
+  }
+
+  function summarizeRegions() {
+    data.weatherByRegion = Object.fromEntries(
+      Object.entries(regionSeries).map(([id, series]) => [id, summarizeWeather(series, state.now)]),
+    );
   }
 
   function syncUrl() {
@@ -420,20 +429,19 @@ async function main() {
   function applyWeather(result) {
     guarded('weather', result, () => {
       const series = result.value ? normalizeWeather(result.value, regionPoints) : {};
-      data.weatherByRegion = Object.fromEntries(
-        Object.entries(series).filter(([, s]) => s).map(([id, s]) => [id, summarizeWeather(s, state.now)]),
-      );
-      setSource('weather', result, Object.keys(data.weatherByRegion).length > 0);
+      regionSeries = Object.fromEntries(Object.entries(series).filter(([, s]) => s));
+      summarizeRegions();
+      setSource('weather', result, Object.keys(regionSeries).length > 0);
     });
   }
 
-  async function loadTourWeather(tour, { force = false } = {}) {
-    if (!force && tourWeather.has(tour.id)) return;
+  async function loadTourWeather(tour, { force = false, again = false } = {}) {
+    if (!force && !again && tourSeries.has(tour.id)) return;
     const point = tourPoint(tour);
     const result = await source.weather([point], { force });
     try {
       const series = result.value ? normalizeWeather(result.value, [point])[point.id] : null;
-      if (series) tourWeather.set(tour.id, summarizeWeather(series, state.now));
+      if (series) tourSeries.set(tour.id, series);
     } catch (error) {
       console.error('tour weather', error);
     }
@@ -445,10 +453,13 @@ async function main() {
 
   let refreshing = null;
   let lastRefresh = 0;
-  function refresh({ force = false } = {}) {
+  /** `force` skips the cache ("Aktualisieren"); `quiet` keeps the shown states while it loads (background refresh). */
+  function refresh({ force = false, quiet = false } = {}) {
     if (refreshing) return refreshing;
-    for (const entry of Object.values(state.sources)) entry.state = 'loading';
-    render();
+    if (!quiet) {
+      for (const entry of Object.values(state.sources)) entry.state = 'loading';
+      render();
+    }
     const jobs = {
       bulletin: source.bulletin({ force }),
       stations: source.stations({ force }),
@@ -463,15 +474,15 @@ async function main() {
       } else {
         state.now = new Date();
       }
-      tourWeather.clear();
       const tour = tourById.get(state.tourId);
       await Promise.all([
         jobs.stations.then(applyStations),
         jobs.bulletin.then(applyBulletin),
         jobs.weather.then(applyWeather),
-        tour ? loadTourWeather(tour, { force }) : null,
+        tour ? loadTourWeather(tour, { force, again: true }) : null,
       ]);
-      lastRefresh = Date.now();
+      // other tours' series are fetched again when their card opens
+      for (const id of [...tourSeries.keys()]) if (id !== state.tourId) tourSeries.delete(id);
     };
     refreshing = run()
       .catch((error) => {
@@ -481,6 +492,7 @@ async function main() {
       })
       .finally(() => {
         refreshing = null;
+        lastRefresh = Date.now(); // also after a failure: the next try waits for the next interval
         render();
       });
     return refreshing;
@@ -562,17 +574,22 @@ async function main() {
 
   if (staticData.issues.length) console.warn('static data', staticData.issues);
 
-  // keep "vor 5 Minuten" and "gültig bis" honest while the page stays open
+  // Keep "vor 5 Minuten", "gültig bis" and the weather's "now" honest while the page stays open,
+  // and fetch again once the data is older than the cache keeps it.
   if (!FIXTURE) {
-    setInterval(() => {
+    const tick = () => {
       if (refreshing || document.hidden) return;
+      if (Date.now() - lastRefresh > STALE_AFTER_MS) {
+        refresh({ quiet: true });
+        return;
+      }
       state.now = new Date();
+      summarizeRegions();
       refreshCard();
       render();
-    }, MINUTE_MS);
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && Date.now() - lastRefresh > STALE_AFTER_MS) refresh();
-    });
+    };
+    setInterval(tick, MINUTE_MS);
+    document.addEventListener('visibilitychange', tick);
   }
 
   const ready = refresh();
