@@ -11,8 +11,12 @@ export const PROBLEM_MIN_SLOPE_DEG = 30;
 export const TREELINE_BLEND_M = 100;
 /** Lower limits of the steepness classes. */
 export const SLOPE_CLASSES_DEG = Object.freeze([30, 35, 40]);
+/** Colours of the steepness classes, same order. */
+export const SLOPE_COLORS = Object.freeze(['#f5d800', '#f08a00', '#d9001b']);
 /** Lower limits of snow depth classes 1..6; class 0 is "no snow". */
 export const SNOW_CLASSES_CM = Object.freeze([1, 20, 50, 100, 150, 200]);
+/** Colours of snow depth classes 1..6, same order. */
+export const SNOW_COLORS = Object.freeze(['#eef4f8', '#dceaf5', '#b9d6ee', '#86b8e4', '#5590d6', '#3b5fc0']);
 /** EAWS danger scale colours. */
 export const DANGER_COLORS = Object.freeze({ 1: '#ccff66', 2: '#ffff00', 3: '#ff9900', 4: '#ff0000', 5: '#73161b' });
 
