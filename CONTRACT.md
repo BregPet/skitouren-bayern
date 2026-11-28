@@ -324,6 +324,57 @@ src/live/cache.js         cached(key, ttlMs, loader, { force }) -> { value, fetc
 src/terrain/{tiles,mesh,material}.js, src/terrain/glsl/*.js, src/app/*, src/main.js
 ```
 
+## Condition card and Stream D: user interface
+
+`src/domain/conditions.js` (lead, done): `tourConditions(tour, { bulletin, archive, snowModel,
+stations, weather, now }) -> CardData`. Facts only, never a verdict:
+
+```jsonc
+CardData = {
+  "tourId": "osm:r2667740",
+  "terrain": { "samples": 266, "aspectShare": [8 shares, N..NW], "steepAspectShare": [8],
+               "corridorShare": { "30": 0.4, "35": 0.2, "40": 0.05 },   // route with terrain >= x degrees within 100 m
+               "maxSlopeDeg": 31, "maxCorridorSlopeDeg": 44 },
+  "bulletin": { "status": "none" | "current" | "expired" | "archive", "day", "validFrom", "validTo",
+    "publicationTime", "hasDaytimeSplit": false, "treelineAssumed_m": 1700 | null,
+    "am": PeriodFacts | null, "pm": PeriodFacts | null },
+  "snow": { "start": SnowPoint | null, "summit": SnowPoint | null, "mae_cm": 7.7 | null,
+    "relError": 0.33 | null, "stationsInFit": 117,
+    "stations": [{ "id", "name", "operator", "ele_m", "regionId", "dist_km", "hs_cm", "hs24_cm", "hs48_cm",
+                   "hs72_cm", "ta_c", "wind_kmh", "gust_kmh", "windDir_deg", "time", "age_h" }] },   // up to 3
+  "weather": summarizeWeather(...) | null
+}
+PeriodFacts = { "maxRating": 2 | null,               // highest rating on the route itself
+  "regions": [{ "regionId", "share", "hasBulletin", "max",   // max: the region's highest rating, on or off the route
+    "bands": [{ "from_m" | null, "to_m" | null, "rating", "fromTreeline", "toTreeline", "share" }],   // share of the whole route
+    "problems": [{ "type", "aspects", "lower_m" | null, "upper_m" | null, "lowerTreeline", "upperTreeline", "period",
+                   "shareInElevation", "shareInAspect", "shareSteep", "steepestAffectedDeg" | null }] }] }
+SnowPoint = { "ele_m", "hs_cm", "conf", "extrapolated" }
+```
+
+Stream D files: `index.html`, `src/app/ui/*.js`, `src/app/strings.de.js`, `src/app/format.js`,
+`src/app/app.css`, `src/app/viewmodel.js` (pure), `test/viewmodel.test.js`, `test/format.test.js`,
+`mockups/ui.html`, `mockups/ui.js`, `mockups/tours-qa.html`, `mockups/tours-qa.js`,
+`mockups/_shots/ui-*.png`.
+
+```js
+createUi(root, { onAction }) -> { update(vm), toast(text) }      // src/app/ui/index.js
+buildViewModel(state, data) -> vm                                 // src/app/viewmodel.js, pure
+state = { now, layers: { [name]: boolean }, period, regionId, tourId, stationId, filter,
+          sources: { bulletin | stations | weather: { state: 'loading' | 'ok' | 'stale' | 'error' | 'missing',
+                     fetchedAt, error, archive } },
+          hover: { ele_m, slopeDeg, steepDeg, aspectDeg, regionIndex, inBavaria } | null, flying: boolean }
+data  = { regions, tours, bulletin: BulletinSet | null, stations: Station[], snowModel, snowSkill,
+          weatherByRegion: { [regionId]: summary }, card: CardData | null, attribution: { terrain, regions } }
+```
+
+Actions sent to `onAction`: `{ type: 'refresh' }`, `{ type: 'layer', name, on }` (names: `schnee`,
+`gefahr`, `gefahrenstellen`, `hangneigung`, `regionen`, `touren`, `gipfel`, `stationen`, `orthofoto`),
+`{ type: 'period', period }`, `{ type: 'region', id | null }`, `{ type: 'tour', id | null }`,
+`{ type: 'tour-hover', id | null }`, `{ type: 'station', id | null }`, `{ type: 'filter', filter }`,
+`{ type: 'fly-tour' }`, `{ type: 'overview' }`. The lead's `src/main.js` owns state, data loading
+and the 3D views, and calls `ui.update(buildViewModel(state, data))` after every change.
+
 ## Report format for subagents
 
 End with: status (`DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT` or `BLOCKED`), the files you
