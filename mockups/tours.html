@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stream A2: Touren, Beschriftung, Stationen, Kameraflüge</title>
+  <link rel="stylesheet" href="./mockups.css">
+  <style>
+    #view { position: fixed; inset: 0; }
+    #view.on-tour canvas { cursor: pointer !important; }
+    .panel { width: 250px; max-height: calc(100vh - 36px); display: flex; flex-direction: column; gap: 8px; z-index: 10; }
+    .panel h1 { font-size: 13px; margin: 0; }
+    .panel .row { display: flex; flex-wrap: wrap; gap: 4px; }
+    .panel button, .panel select { font: inherit; color: inherit; background: rgb(255 255 255 / 0.1); border: 1px solid rgb(255 255 255 / 0.25); border-radius: 4px; padding: 3px 7px; cursor: pointer; }
+    .panel button:hover { background: rgb(255 255 255 / 0.2); }
+    .panel select { max-width: 100%; }
+    .panel label { display: inline-flex; gap: 4px; align-items: center; margin: 0 6px 0 0; }
+    #tours { overflow-y: auto; flex: 1; min-height: 80px; margin: 0; padding: 0; list-style: none; border-top: 1px solid rgb(255 255 255 / 0.15); }
+    #tours li { padding: 2px 4px; cursor: pointer; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #tours li:hover { background: rgb(255 255 255 / 0.12); }
+    #tours li.sel { background: #8f1fc4; }
+    #tours li.group { cursor: default; opacity: 0.6; font-size: 11px; padding-top: 6px; }
+    #tours li.group:hover { background: none; }
+    #tours li small { opacity: 0.6; }
+    .hud { z-index: 10; }
+  </style>
+</head>
+<body>
+  <div id="view"></div>
+  <div class="panel" id="panel">
+    <h1>Tours, labels, pins, camera</h1>
+    <div class="row">
+      <button id="intro">Intro</button>
+      <button id="overview">Overview</button>
+      <button id="along">Fly along</button>
+      <button id="stop">Stop</button>
+    </div>
+    <div class="row">
+      <select id="region"><option value="">Fly to region…</option></select>
+      <select id="filter"><option value="">All tours</option></select>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="t-tours" checked> tours</label>
+      <label><input type="checkbox" id="t-labels" checked> peaks</label>
+      <label><input type="checkbox" id="t-summits" checked> summits</label>
+      <label><input type="checkbox" id="t-pins" checked> pins</label>
+    </div>
+    <ul id="tours"></ul>
+  </div>
+  <script type="module" src="./tours.js"></script>
+</body>
+</html>
