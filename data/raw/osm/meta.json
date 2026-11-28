@@ -1,0 +1,115 @@
+{
+  "source": "OpenStreetMap via the Overpass API",
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0",
+  "area": "ISO3166-2=DE-BY",
+  "bbox": {
+    "west": 9.86,
+    "east": 13.2,
+    "south": 47.2,
+    "north": 47.9
+  },
+  "files": {
+    "relations.json": {
+      "query": "[out:json][timeout:180];area[\"ISO3166-2\"=\"DE-BY\"]->.by;relation[\"piste:type\"=\"skitour\"](area.by)(47.2,9.86,47.9,13.2);out body;way(r);out body geom;",
+      "endpoint": "https://overpass-api.de/api/interpreter",
+      "fetchedAt": "2026-11-28T20:03:31.805Z",
+      "tries": 1,
+      "timestamp_osm_base": "2026-11-28T20:02:21Z",
+      "timestamp_areas_base": "2026-11-28T16:41:35Z",
+      "generator": "Overpass API 0.7.62.11 87bfad18",
+      "bytes": 1631948,
+      "elements": {
+        "relation": 85,
+        "way": 1019
+      }
+    },
+    "ways.json": {
+      "query": "[out:json][timeout:180];area[\"ISO3166-2\"=\"DE-BY\"]->.by;way[\"piste:type\"=\"skitour\"](area.by)(47.2,9.86,47.9,13.2);out body geom;",
+      "endpoint": "https://overpass-api.de/api/interpreter",
+      "fetchedAt": "2026-11-28T20:04:16.102Z",
+      "tries": 1,
+      "timestamp_osm_base": "2026-11-28T20:03:21Z",
+      "timestamp_areas_base": "2026-11-28T16:41:35Z",
+      "generator": "Overpass API 0.7.62.11 87bfad18",
+      "bytes": 570118,
+      "elements": {
+        "way": 266
+      }
+    },
+    "peaks.json": {
+      "query": "[out:json][timeout:180];area[\"ISO3166-2\"=\"DE-BY\"]->.by;node[\"natural\"=\"peak\"](area.by)(47.2,9.86,47.9,13.2);out body;",
+      "endpoint": "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+      "fetchedAt": "2026-11-28T20:06:23.515Z",
+      "tries": 4,
+      "timestamp_osm_base": "2026-11-28T20:04:20Z",
+      "timestamp_areas_base": "2026-11-28T17:49:50Z",
+      "generator": "Overpass API 0.7.62.4 2390de5a",
+      "bytes": 603510,
+      "elements": {
+        "node": 2839
+      }
+    }
+  },
+  "timestamp_osm_base": "2026-11-28T20:02:21Z",
+  "counts": {
+    "relations": {
+      "total": 85,
+      "named": 84,
+      "withDifficulty": 45,
+      "difficulty": {
+        "easy": 27,
+        "intermediate": 12,
+        "advanced": 4,
+        "extreme": 2
+      },
+      "memberRefs": {
+        "node": 2,
+        "way": 1323,
+        "relation": 1
+      },
+      "memberWays": 1019,
+      "memberWaysFetched": 1019,
+      "memberWaysMissing": 0,
+      "memberWaysTaggedSkitour": 228
+    },
+    "ways": {
+      "total": 266,
+      "named": 47,
+      "inRelation": 201,
+      "standalone": 65,
+      "standaloneNamed": 33,
+      "standaloneNames": 24
+    },
+    "peaks": {
+      "total": 2839,
+      "named": 2124,
+      "namedWithEle": 2037
+    }
+  },
+  "survey": {
+    "relations": {
+      "survey": 85,
+      "export": 85
+    },
+    "relationsNamed": {
+      "survey": 84,
+      "export": 84
+    },
+    "relationsWithDifficulty": {
+      "survey": 45,
+      "export": 45
+    },
+    "ways": {
+      "survey": 266,
+      "export": 266
+    },
+    "waysNamed": {
+      "survey": 47,
+      "export": 47
+    },
+    "peaksNamedWithEle": {
+      "survey": 2000,
+      "export": 2037
+    }
+  }
+}
