@@ -1,0 +1,12 @@
+[
+{"id":"DE-BY-11","name":"Allgäuer Voralpen","lat":47.5167,"lon":10.2627,"ele_m":1600},
+{"id":"DE-BY-12","name":"Allgäuer Alpen Mitte","lat":47.4,"lon":10.3143,"ele_m":1600},
+{"id":"DE-BY-20","name":"Ammergauer Alpen Nord","lat":47.5746,"lon":10.9632,"ele_m":1600},
+{"id":"DE-BY-30","name":"Werdenfelser Alpen","lat":47.4767,"lon":11.2569,"ele_m":1600},
+{"id":"DE-BY-41","name":"Bayrische Voralpen West","lat":47.6084,"lon":11.367,"ele_m":1600},
+{"id":"DE-BY-42","name":"Bayrische Voralpen Mitte","lat":47.6732,"lon":11.7684,"ele_m":1600},
+{"id":"DE-BY-43","name":"Bayrische Voralpen Ost","lat":47.6866,"lon":12.0718,"ele_m":1600},
+{"id":"DE-BY-51","name":"Chiemgauer Alpen West","lat":47.7484,"lon":12.3864,"ele_m":1600},
+{"id":"DE-BY-52","name":"Chiemgauer Alpen Ost","lat":47.7312,"lon":12.696,"ele_m":1600},
+{"id":"DE-BY-60","name":"Berchtesgadener Alpen","lat":47.6082,"lon":12.9391,"ele_m":1600}
+]

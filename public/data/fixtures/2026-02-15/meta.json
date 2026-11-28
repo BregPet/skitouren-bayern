@@ -1,0 +1,47 @@
+{
+  "name": "2026-02-15",
+  "createdAt": "2026-11-28T20:59:00.934Z",
+  "command": "node scripts/snapshot-live.mjs 2026-02-15 --bulletin-date 2026-02-15",
+  "note": "The bulletin is the archived one for 2026-02-15. Stations and weather are the live feeds of 2026-11-28, the day the snapshot was taken, not of 2026-02-15. For a consistent picture use the fetchedAt of weather.json as \"now\".",
+  "files": {
+    "points.json": {
+      "source": "centres of the regions in public/data/static/regions.json at 1600 m, ids = region ids",
+      "points": 10
+    },
+    "bulletin.json": {
+      "url": "https://static.de-by.lawinen-warnung.eu/bulletins/2026-02-15/2026-02-15_DE-BY_de_CAAMLv6.json",
+      "fetchedAt": "2026-11-28T20:59:01.929Z",
+      "archive": true,
+      "date": "2026-02-15",
+      "missing": false,
+      "bulletins": 2,
+      "bytes": 8216
+    },
+    "stations.json": {
+      "url": "https://static.avalanche.report/eaws_weather_stations/linea.geojson",
+      "fetchedAt": "2026-11-28T20:59:02.193Z",
+      "featuresInFeed": 1956,
+      "features": 396,
+      "box": {
+        "west": 9.76,
+        "east": 13.3,
+        "south": 47.1,
+        "north": 48
+      },
+      "filter": "features inside BBOX (src/geo/mercator.js) widened by 0.1 degrees, otherwise untouched",
+      "bytes": 276650
+    },
+    "weather.json": {
+      "urls": [
+        "https://api.open-meteo.com/v1/forecast?latitude=47.5167,47.4,47.5746,47.4767,47.6084,47.6732,47.6866,47.7484,47.7312,47.6082&longitude=10.2627,10.3143,10.9632,11.2569,11.367,11.7684,12.0718,12.3864,12.696,12.9391&elevation=1600,1600,1600,1600,1600,1600,1600,1600,1600,1600&hourly=temperature_2m,freezing_level_height,snowfall_height,snowfall,precipitation,wind_speed_10m,wind_gusts_10m,wind_speed_850hPa,wind_direction_850hPa,wind_speed_700hPa,wind_direction_700hPa,cloud_cover,visibility&models=icon_seamless&forecast_days=4&timeformat=unixtime&timezone=UTC"
+      ],
+      "fetchedAt": "2026-11-28T20:59:02.392Z",
+      "model": "icon_seamless",
+      "points": 10,
+      "hours": 96,
+      "from": "2026-11-28T00:00:00.000Z",
+      "to": "2026-12-01T23:00:00.000Z",
+      "bytes": 67756
+    }
+  }
+}
