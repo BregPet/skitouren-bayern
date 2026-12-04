@@ -104,7 +104,7 @@ export function createUi(root, { onAction = () => {}, onInsets = null, initial =
   let sheetState = initial.sheet === 'open' ? 'open' : 'peek';
   let narrow = null;
   let cardId = null;
-  let selected = null; // what was selected at the last update; null before the first one
+  let selected = { tour: null, station: null, region: null };
   let lastInsets = '';
   let footerHeight = 0;
 
@@ -270,12 +270,10 @@ export function createUi(root, { onAction = () => {}, onInsets = null, initial =
     // A new selection (a tour, a station or a region, also one made on the map) is brought on screen:
     // its tab opens on a small screen, a folded column unfolds. Later updates change nothing here.
     const selection = { tour: nextCard, station: vm.station?.id ?? null, region: vm.bulletin.detail?.id ?? null };
-    if (selected) {
-      const isNew = (key) => selection[key] !== null && selection[key] !== selected[key];
-      if (isNew('tour')) reveal('touren', 'right', true);
-      else if (isNew('station')) reveal(null, 'right', true);
-      else if (isNew('region')) reveal('lawine', 'left', false);
-    }
+    const isNew = (key) => selection[key] !== null && selection[key] !== selected[key];
+    if (isNew('tour')) reveal('touren', 'right', true);
+    else if (isNew('station')) reveal(null, 'right', true);
+    else if (isNew('region')) reveal('lawine', 'left', false);
     selected = selection;
     cardId = nextCard;
   }

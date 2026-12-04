@@ -34,6 +34,13 @@ Nützliche Adressen:
 | `/?intro=0` | ohne Kameraflug zu Beginn |
 | `/mockups/tours-qa.html` | Prüfseite für die Tourenauswahl (nur auf dem Entwicklungsserver) |
 
+Im aufgezeichneten Datensatz verwenden auch die Touren das mitgelieferte Gelände. Detailkacheln
+und Luftbilder werden nur in der Live- und Archivansicht geladen. Ein Touren-Lesezeichen öffnet
+auf dem Smartphone die Tourenkarte und zeigt die Route im freien Kartenausschnitt.
+
+Bei unvollständiger Wettervorhersage nennen Regions- und Tourenkarte die abgedeckten Stunden.
+Ein Zeitraum ohne Vorhersage trägt den Hinweis „Keine Daten“.
+
 Solange der Lawinenwarndienst noch keinen Lagebericht veröffentlicht (vor Saisonbeginn), zeigt
 die App „kein Lagebericht vorhanden“. Die Lawinenebenen lassen sich dann nur über `?datum=` oder
 `?fixture=` ansehen.
@@ -76,10 +83,26 @@ heruntergeladene Geländekacheln unter `data/cache/` (nicht im Repository, etwa 
 ```bash
 npm run fetch:terrain && npm run bake:terrain     # Gelände und Steilheit (prüft Gipfel- und Seehöhen)
 npm run bake:terrain -- --check                   # nur die gebackenen Dateien prüfen
+npm run bake:relief                               # Blender-Szene und Relieftextur aus dem Höhenraster erzeugen
 npm run fetch:regions && npm run bake:regions     # Regionen, Landesgrenze, Waldgrenzen
 npm run fetch:osm                                 # Touren und Gipfel aus OpenStreetMap, Prüftabelle
 npm run bake:peaks && npm run bake:tours          # Gipfel und Tourenauswahl
 node scripts/snapshot-live.mjs <name> [--bulletin-date JJJJ-MM-TT]   # Datensatz für ?fixture=<name>
+```
+
+Die editierbare Szene liegt unter `blender/skitouren-bayern.blend`. Für die Schummerung berechnet
+Blender Cycles, wie viel Himmel über jedem Geländepunkt sichtbar ist. So treten Grate und Mulden
+auch bei wechselndem Sonnenstand hervor. Die nordorientierte Graustufentextur
+(`public/data/static/relief-ao.png`, 2.048 × 636 Pixel) ist im Repository enthalten.
+Der gewöhnliche Web-Build benötigt nur Node.js.
+
+Für `npm run bake:relief` muss `blender` im Suchpfad liegen. Alternativ lässt sich das offizielle
+Python-Modul von Blender in einer isolierten Umgebung verwenden (getestet mit Python 3.13):
+
+```bash
+uv venv --python 3.13 /tmp/skitour-blender
+uv pip install --python /tmp/skitour-blender/bin/python 'bpy==5.3.0'
+BLENDER_PYTHON=/tmp/skitour-blender/bin/python npm run bake:relief
 ```
 
 Von Hand gepflegt:

@@ -715,13 +715,72 @@ test('card weather: now, the next 24 and 48 hours and three days, with the model
   ]);
 });
 
+test('region and tour weather show the coverage of the available forecast hours', () => {
+  const regionId = 'DE-BY-42';
+  const { state, data } = scene({ tourId: ROTWAND, state: { regionId } });
+  const forecastAt = (now, hourly = series.rotwand) => {
+    state.now = now;
+    const summary = summarizeWeather(hourly, now);
+    data.card.weather = summary;
+    data.weatherByRegion[regionId] = summary;
+    const vm = buildViewModel(state, data);
+    return { region: vm.bulletin.detail.weather, tour: vm.card.weather };
+  };
+  const full = forecastAt(NOW);
+  assert.deepEqual(full.region.rows.slice(-2).map((row) => row.label), [
+    'Neuschnee laut Modell, 24 h', 'Neuschnee laut Modell, 48 h',
+  ]);
+  assert.deepEqual(full.tour.windows.cols, ['nächste 24 h', 'nächste 48 h']);
+
+  // The recorded series ends on December 1 at 23:00 UTC, 31 hours after this view.
+  const partial = forecastAt(new Date('2026-11-30T16:00:00Z'));
+  assert.deepEqual(partial.region.rows.slice(-2).map((row) => row.label), [
+    'Neuschnee laut Modell, 24 h', 'Neuschnee laut Modell, 31 von 48 h',
+  ]);
+  assert.deepEqual(partial.tour.windows.cols, ['nächste 24 h', '31 von 48 h']);
+
+  // Other quantities still cover 48 hours when almost all snowfall observations are missing.
+  const hourly = structuredClone(series.rotwand);
+  hourly.snowfall_cm = hourly.time.map((t) => t === Math.ceil(NOW.getTime() / 3600000) * 3600 ? 0 : null);
+  const sparse = forecastAt(NOW, hourly);
+  assert.deepEqual(sparse.tour.windows.cols, ['nächste 24 h', 'nächste 48 h']);
+  assert.deepEqual(sparse.tour.windows.rows.find((row) => row.id === 'newSnow').cells, [
+    nb('0 cm') + ' (1 von 24 h)', nb('0 cm') + ' (1 von 48 h)',
+  ]);
+  assert.deepEqual(sparse.region.rows.slice(-2).map((row) => row.label), [
+    'Neuschnee laut Modell, 1 von 24 h', 'Neuschnee laut Modell, 1 von 48 h',
+  ]);
+
+  hourly.snowfall_cm.fill(null);
+  const noSnowData = forecastAt(NOW, hourly);
+  assert.deepEqual(noSnowData.tour.windows.rows.find((row) => row.id === 'newSnow').cells, ['–', '–']);
+  assert.deepEqual(noSnowData.region.rows.slice(-2).map((row) => row.value), ['–', '–']);
+
+  // The final recorded hour still has current and daily figures. Both future windows are empty.
+  const atEnd = forecastAt(new Date(series.rotwand.time.at(-1) * 1000));
+  assert.ok(atEnd.tour.now);
+  assert.ok(atEnd.tour.days.cols.length);
+  assert.deepEqual(atEnd.tour.windows.cols, ['24 h · Keine Daten', '48 h · Keine Daten']);
+  assert.deepEqual(atEnd.region.rows.slice(-2), [
+    { label: 'Neuschnee laut Modell, 24 h · Keine Daten', value: '–' },
+    { label: 'Neuschnee laut Modell, 48 h · Keine Daten', value: '–' },
+  ]);
+
+  const empty = forecastAt(new Date('2026-12-03T16:00:00Z'));
+  assert.equal(empty.tour.noneText, 'Keine Daten');
+  assert.equal(empty.tour.windows, null);
+  assert.equal(empty.region.source, 'Keine Daten');
+  assert.deepEqual(empty.region.rows, []);
+});
+
 test('card weather: missing figures print a dash, a dry forecast hides the snowfall line, no weather says so', () => {
   const { state, data } = scene({ tourId: ROTWAND });
   data.card = structuredClone(data.card);
   const empty = summarizeWeather({}, NOW);
-  data.card.weather = empty;
+  data.card.weather = { ...empty, current: weather.current };
   const w = buildViewModel(state, data).card.weather;
-  assert.equal(w.now, null);
+  assert.ok(w.now);
+  assert.deepEqual(w.windows.cols, ['24 h · Keine Daten', '48 h · Keine Daten']);
   assert.ok(w.windows.rows.every((r) => r.cells.every((c) => c === '–')));
   assert.ok(!w.windows.rows.some((r) => r.label === 'Schneefallgrenze'));
   assert.deepEqual(w.days.cols, []);
@@ -729,7 +788,7 @@ test('card weather: missing figures print a dash, a dry forecast hides the snowf
 
   data.card.weather = null;
   const none = buildViewModel(state, data).card.weather;
-  assert.equal(none.noneText, 'Keine Wetterdaten vorhanden.');
+  assert.equal(none.noneText, 'Keine Daten');
   assert.equal(none.windows, null);
 });
 

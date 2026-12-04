@@ -36,7 +36,8 @@ const DATUM = /^\d{4}-\d{2}-\d{2}$/.test(params.get('datum') ?? '') ? params.get
 const SHADER_LAYERS = { schnee: 1, gefahr: 0.8, gefahrenstellen: 1, hangneigung: 0.9, regionen: 1 };
 const DEFAULT_LAYERS = Object.freeze({
   schnee: false, gefahr: true, gefahrenstellen: false, hangneigung: false, regionen: true,
-  touren: true, gipfel: true, stationen: true, orthofoto: false,
+  touren: true, gipfel: true, stationen: true,
+  ...(FIXTURE ? {} : { orthofoto: false }),
 });
 /** Weather for a region is asked for at its centre, at a typical touring elevation. */
 const REGION_WEATHER_ELE_M = 1600;
@@ -260,26 +261,30 @@ async function main() {
     if (state.flying) stopFlight();
     tours.setSelected(state.tourId);
     labels.setSelectedTour(state.tourId);
-    const box = tour ? tours.bounds(tour.id) : null;
-    terrain.setDetail(box && {
-      x0: box.x0 - DETAIL_MARGIN_M, z0: box.z0 - DETAIL_MARGIN_M, x1: box.x1 + DETAIL_MARGIN_M, z1: box.z1 + DETAIL_MARGIN_M,
-    });
-    refreshCard();
-    if (tour) {
-      loadTourWeather(tour);
-      if (fly) rig.flyToPoints(tours.routePoints(tour.id), { inset: insets() });
+    if (!FIXTURE) {
+      const box = tour ? tours.bounds(tour.id) : null;
+      terrain.setDetail(box && {
+        x0: box.x0 - DETAIL_MARGIN_M, z0: box.z0 - DETAIL_MARGIN_M, x1: box.x1 + DETAIL_MARGIN_M, z1: box.z1 + DETAIL_MARGIN_M,
+      });
     }
+    refreshCard();
+    if (tour) loadTourWeather(tour);
     syncUrl();
-    render();
+    if (tour && fly) {
+      renderNow(); // The opened card can change the screen area available to the route.
+      rig.flyToPoints(tours.routePoints(tour.id), { inset: insets() });
+    } else render();
   }
 
   function selectRegion(id, { fly = true } = {}) {
     const region = regionById.get(id) ?? null;
     state.regionId = region ? region.id : null;
     terrain.setHighlightRegion(region ? region.index : 0);
-    if (region && fly) rig.flyToBox(region.bbox, { inset: insets(), pitchDeg: 52 });
     syncUrl();
-    render();
+    if (region && fly) {
+      renderNow();
+      rig.flyToBox(region.bbox, { inset: insets(), pitchDeg: 52 });
+    } else render();
   }
 
   function selectStation(id) {

@@ -13,6 +13,7 @@
     "fetch:regions": "node scripts/fetch/regions.mjs",
     "fetch:osm": "node scripts/fetch/osm.mjs",
     "bake:terrain": "node scripts/bake/terrain.mjs",
+    "bake:relief": "node scripts/bake/relief.mjs",
     "bake:regions": "node scripts/bake/regions.mjs",
     "bake:peaks": "node scripts/bake/peaks.mjs",
     "bake:tours": "node scripts/bake/tours.mjs",

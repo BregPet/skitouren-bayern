@@ -185,10 +185,16 @@ function regionWeather(summary) {
     { label: W.temp, value: fmtTemp(now.temp_c, 0) },
     { label: W.freezing, value: fmtEle(now.freezingLevel_m) },
     { label: W.wind, value: fmtWind(now.wind700_kmh, now.windDir700_deg) },
-    { label: W.snow24, value: newSnowText(obj(summary.next24).snowfall_cm) },
-    { label: W.snow48, value: newSnowText(obj(summary.next48).snowfall_cm) },
+    ...[24, 48].map((total) => {
+      const window = summary[`next${total}`];
+      const hours = window?.partialHours?.snowfall_cm ?? window?.hours ?? 0;
+      const period = hours < total ? S.card.weather.coveredHours(hours, total) : `${total} h`;
+      return { label: W.snow(period), value: hours ? newSnowText(window.snowfall_cm) : DASH };
+    }),
   ];
-  if (rows.every((row) => row.value === DASH)) return null;
+  if (rows.every((row) => row.value === DASH)) {
+    return { title: S.bulletin.weatherHeading, source: S.card.weather.none, rows: [] };
+  }
   return { title: S.bulletin.weatherHeading, source: S.bulletin.weatherSource, rows };
 }
 
@@ -747,7 +753,9 @@ function snowVm(snow, ctx) {
 function weatherVm(weather, ctx) {
   const W = S.card.weather;
   const base = { title: W.title, sourceText: W.source, snowText: W.snowNote, noneText: null, now: null, windows: null, days: null };
-  if (!weather || typeof weather !== 'object') return { ...base, noneText: W.none };
+  if (!weather || (!weather.current && !weather.next48?.hours && !list(weather.days).length)) {
+    return { ...base, noneText: W.none };
+  }
 
   const cur = weather.current;
   if (cur && typeof cur === 'object') {
@@ -786,9 +794,25 @@ function weatherVm(weather, ctx) {
     .map((id) => ({ id, label: W.rows[id], cells: cells.map((cell) => cell[id]) }))
     .filter((row) => row.id !== 'snowLine' || row.cells.some((cell) => cell !== DASH));
 
+  const fields = {
+    newSnow: 'snowfall_cm', freezing: 'freezingLevel_m', snowLine: 'snowfallHeight_m', wind700: 'wind700_kmh',
+    gusts: 'gust10_kmh', cloud: 'cloud_pct', visibility: 'visibility_m',
+  };
+  const windows = [24, 48].map((total) => {
+    const window = weather[`next${total}`];
+    const hours = window?.hours ?? 0;
+    const title = hours < total ? W.coveredHours(hours, total) : W.cols[`next${total}`];
+    const cells = span(hours ? window : null);
+    for (const [id, field] of Object.entries(fields)) {
+      const covered = window?.partialHours?.[field];
+      if (covered === 0) cells[id] = DASH;
+      else if (isNum(covered) && cells[id] !== DASH) cells[id] = W.partialValue(cells[id], W.coveredHours(covered, total));
+    }
+    return { title, cells };
+  });
   base.windows = {
-    cols: [W.cols.next24, W.cols.next48],
-    rows: rowsOf(['newSnow', 'freezing', 'snowLine', 'wind700', 'gusts', 'cloud', 'visibility'], [span(weather.next24), span(weather.next48)]),
+    cols: windows.map((window) => window.title),
+    rows: rowsOf(Object.keys(fields), windows.map((window) => window.cells)),
   };
 
   const today = berlinDay(ctx.now);

@@ -29,6 +29,7 @@ void main() {
 
 export const commonGlsl = /* glsl */ `
 uniform sampler2D uAttr;            // RG = normal x, z; B = steepness / 90 degrees; A = inside Bavaria
+uniform sampler2D uRelief;          // Blender ambient occlusion; north is row zero, linear grayscale
 uniform highp sampler2D uRegion;    // R = region byte (bits 0-6 index, bit 7 Bavaria), base grid, NEAREST
 uniform sampler2D uField;           // signed distance to the region outlines, one channel per colour class
 uniform highp sampler2D uBulletin;  // packBulletin, 16 x 11 float texels, texelFetch only

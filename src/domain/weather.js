@@ -195,9 +195,22 @@ function snowfallLine(series, rows) {
 }
 
 function windowSummary(series, rows) {
+  const hours = rows.filter((i) => hasData(series, i)).length;
+  const partialHours = {};
+  const countCoverage = (field, count) => {
+    if (count < hours) partialHours[field] = count;
+  };
+  for (const field of ['snowfall_cm', 'freezingLevel_m', 'wind700_kmh', 'gust10_kmh', 'cloud_pct', 'visibility_m']) {
+    countCoverage(field, valuesOf(series, field, rows).length);
+  }
+  // A dry hour is known to have no snowfall line. A wet hour needs a height from the model.
+  countCoverage('snowfallHeight_m', rows.filter((i) => (
+    isNum(series.precip_mm?.[i]) && (series.precip_mm[i] === 0 || isNum(series.snowfallHeight_m?.[i]))
+  )).length);
   const levels = valuesOf(series, 'freezingLevel_m', rows);
   return {
-    hours: rows.filter((i) => hasData(series, i)).length,
+    hours,
+    ...(Object.keys(partialHours).length ? { partialHours } : {}),
     snowfall_cm: sumOf(valuesOf(series, 'snowfall_cm', rows), 1),
     precip_mm: sumOf(valuesOf(series, 'precip_mm', rows), 1),
     freezingLevelMin_m: minOf(levels),
@@ -236,6 +249,7 @@ function daySummary(series, date, rows, sumRows) {
  *   `{ hours, snowfall_cm, precip_mm, freezingLevelMin_m, freezingLevelMax_m, snowfallHeightMin_m,
  *   snowfallHeightMax_m, wind700Max_kmh, wind700MaxDir_deg, gustMax_kmh, cloudMean_pct, visibilityMin_m }`.
  *   `hours` counts the hours that had data (24 or 48 when complete); sums and means run over those hours only.
+ *   `partialHours` records the coverage of displayed variables with fewer observations than `hours`.
  *   The snowfall line (`snowfallHeightMin_m`, `snowfallHeightMax_m`) spans only the hours with precipitation
  *   above 0 mm that have a snowfall height; without such an hour both are `null`.
  * - `days`: up to three Europe/Berlin calendar days starting today, each

@@ -82,7 +82,9 @@ void main() {
   if (uDebug == 3) { gl_FragColor = bands; return; }
   if (uDebug == 4) { gl_FragColor = vec4(snow.xy, problem, 1.0); return; }
 
-  vec3 col = reliefAlbedo(ele, steep, xz);
+  // Both mesh levels use the overview grid here. Detail UVs start over at every tile.
+  float occlusion = texture(uRelief, (xz - uGrid.xy) * uGrid.zw).r;
+  vec3 col = reliefAlbedo(ele, steep, xz) * mix(0.35, 1.0, occlusion);
   float flatten = 0.0;      // layer colours take some of the shading out so they stay readable
 
   #ifdef DETAIL
@@ -286,11 +288,16 @@ export function createTerrainShared(data, { look = {} } = {}) {
   const region = byteTexture(data.regionId, width, height, THREE.RedFormat, { nearest: true });
   const field = buildRegionField(data.regions, grid);
   const fieldTex = byteTexture(field.data, field.width, field.height, THREE.RGBAFormat);
+  const relief = data.relief ? new THREE.Texture(data.relief) : byteTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat);
+  // Row zero is north in both the PNG and the elevation grid.
+  relief.flipY = false;
+  relief.needsUpdate = true;
 
-  const textures = { attr, region, field: fieldTex, bulletin: EMPTY_PACK(), snow: EMPTY_PACK(), blank: byteTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat, { nearest: true }) };
+  const textures = { attr, region, relief, field: fieldTex, bulletin: EMPTY_PACK(), snow: EMPTY_PACK(), blank: byteTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat, { nearest: true }) };
 
   const uniforms = {
     uRegion: { value: region },
+    uRelief: { value: relief },
     uField: { value: fieldTex },
     uBulletin: { value: textures.bulletin },
     uSnow: { value: textures.snow },
